@@ -2,8 +2,8 @@
 
 - **Level 10 CPUs can use stick jumps with Disable Tap Jump enabled.** The setting now applies only while a human
   controls the slot, so the CPU can spend its aerial jumps to recover (issue #20).
-- **The original Polygons no longer play their base fighters' voices when selected.** Their animations, sound effects,
-  and Polygon Team announcer call still play (issue #21).
+- **Polygon selection and victory poses now use Smash Remix's menu scripts.** Polygon Fox and Luigi no longer
+  play their base fighters' voices. Luigi keeps his footsteps and the Polygon Team announcer still plays (issue #21).
 - **The selected CPU ally in Classic Co-op keeps its player panel options.** Size, visibility, and starting items
   now carry over from character select (issue #21).
 

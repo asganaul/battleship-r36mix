@@ -17,17 +17,32 @@
 
 #define TEST_PI 3.14159265F
 
-/** Checks that the original Polygon selection poses keep effects and lose only voices. */
-static void testOriginalPolygonSelectionPosesSkipVoices(void)
+/** Checks the per-action menu edits shared by character select and VS results. */
+static void testPolygonMenuScripts(void)
 {
-    for (int fkind = REMIX_ID_NMARIO; fkind <= REMIX_ID_NNESS; fkind++)
+    static const char *const expected[] = {
+        [REMIX_ID_NMARIO]   = "-xxxx---------x",
+        [REMIX_ID_NFOX]     = "-xxxx----------",
+        [REMIX_ID_NDONKEY]  = "-x-------------",
+        [REMIX_ID_NLUIGI]   = "-LxxL---------x",
+        [REMIX_ID_NLINK]    = "--Y------------",
+        [REMIX_ID_NYOSHI]   = "-xxx-----------",
+        [REMIX_ID_NCAPTAIN] = "-xxxx----------",
+        [REMIX_ID_NNESS]    = "---NN----------"
+    };
+    for (int fkind = REMIX_ID_MARIO; fkind <= REMIX_ID_NNESS; fkind++)
     {
-        CHECK_EQ(1, ftRemixMainSuppressPolygonCssVoice(fkind, 1, 1));
-        CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(fkind, 1, 0));
-        CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(fkind, 0, 1));
+        for (int action = 0; action <= 14; action++)
+        {
+            char script = expected[fkind] ? expected[fkind][action] : '-';
+            static const char scripts[] = {
+                [nFTRemixMenuScriptInherit] = '-', [nFTRemixMenuScriptNone] = 'x',
+                [nFTRemixMenuScriptLuigi] = 'L', [nFTRemixMenuScriptNess] = 'N', [nFTRemixMenuScriptLink] = 'Y'
+            };
+            CHECK_EQ(script, scripts[ftRemixMainPolygonMenuScript(fkind, action)]);
+        }
     }
-    CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(REMIX_ID_LUIGI, 1, 1));
-    CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(REMIX_ID_NWOLF, 1, 1));
+    CHECK_EQ(nFTRemixMenuScriptInherit, ftRemixMainPolygonMenuScript(REMIX_ID_NWOLF, 1));
 }
 
 static void testMapStarFightersAreKirbyJKirbyAndDedede(void)
@@ -245,7 +260,7 @@ static void testWaddleDooBeamWithoutLrFallsBackToPositions(void)
 void remixTestFtMainRules(void)
 {
     printf("ftmain rules\n");
-    RUN_TEST(testOriginalPolygonSelectionPosesSkipVoices);
+    RUN_TEST(testPolygonMenuScripts);
     RUN_TEST(testMapStarFightersAreKirbyJKirbyAndDedede);
     RUN_TEST(testMarinaThrownFiles);
     RUN_TEST(testSandbagLandsOnHeadWhenUpsideDown);

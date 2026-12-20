@@ -6,16 +6,27 @@ The port copied the base fighters' menu motions to the original 12 Polygons.
 Those motions trigger some voices through the generic FGM event. It bypasses
 the fighter's voice flag, so Polygon Fox said “Hey” and Polygon Luigi played
 his dizzy voice. The Remix source strips or replaces noisy menu scripts under
-`Character.asm`'s `polygon_victory` scope and in `MLuigi.asm`.
+`Character.asm`'s `polygon_victory` scope, `MLuigi/MLuigi.asm` and `NYoungLink/NYoungLink.asm`.
 
-The generic motion sound handler now skips legacy voices for those Polygons in
-their character select poses. It still runs the animation scripts, plays their
-sound effects and leaves the separate Polygon Team announcer call in place.
+The first fix filtered a range of sound IDs during selection. That left the
+victory scripts in VS results untouched. At roster load, `ftPortPatchPolygonMenuScripts`
+now changes only the command pointer of each affected menu row after copying
+the base motions. It preserves the animation and flags. It iterates the actual
+row count so the 14-row Polygon Luigi array never receives an out-of-bounds
+write to index 14. The shared sound interpreter follows its original path.
 
-In macOS VS character select, the original build played Fox's voice (365) once
-and Luigi's (421) twice. The corrected build played neither voice for the
-Polygons. Both still played the announcer (774), the Polygon Luigi footsteps
-(43), and the regular Luigi's two voice cues.
+Linux verification compared 25 source edits against the rule across 1,782
+fighter/action combinations. The compiled commands matched Luigi's `VICTORY_1`,
+Young Link's `VICTORY_POSE_2` and `NNESS_WIN2` word for word. In VS select,
+Polygon Fox and Luigi both played the announcer (774) and neither played the
+base voice. Regular Fox played 365 once and regular Luigi played 421 twice.
+Both Luigis played six footsteps (43). In VS results, Polygon Luigi's first
+pose kept all six footsteps, Polygon Link's second played 259 and 264, and
+Polygon Ness's third completed without a voice. GDB selected the variants
+and victory poses and logged sound calls. The 1P stage 12 run entered the
+Polygon Team intro through scene 52, created all ten opponents and reached
+battle. Starting scene 14 directly skips player setup and crashes before
+the poses load. Other rows were checked by rule.
 
 ## Classic Co-op ally settings
 
