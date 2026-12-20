@@ -4,10 +4,26 @@
 
 #include "test_check.h"
 
+#include "enhancements/enhancements.h"
 #include "ft/ftremix/ftremixaicommandsrules.h"
 
 #define LR_RIGHT 1
 #define LR_LEFT (-1)
+
+/** Simulate a saved Disable Tap Jump preference for P2 alone. */
+int port_enhancement_tap_jump_disabled(int player_index)
+{
+    return player_index == 1;
+}
+
+/** Switching P2 to CPU and back must preserve the human preference. */
+static void testTapJumpFollowsTheCurrentController(void)
+{
+    CHECK_EQ(1, port_enhancement_tap_jump_disabled_for_fighter(1, 1));
+    CHECK_EQ(0, port_enhancement_tap_jump_disabled_for_fighter(1, 0));
+    CHECK_EQ(1, port_enhancement_tap_jump_disabled_for_fighter(1, 1));
+    CHECK_EQ(0, port_enhancement_tap_jump_disabled_for_fighter(0, 1));
+}
 
 static void testAutofullAwayPointsAwayFromTheTarget(void)
 {
@@ -49,6 +65,7 @@ static void testTurnAndTurnRunAreTheWaitActions(void)
 void remixTestAiCommandsRules(void)
 {
     printf("ai commands rules\n");
+    RUN_TEST(testTapJumpFollowsTheCurrentController);
     RUN_TEST(testAutofullAwayPointsAwayFromTheTarget);
     RUN_TEST(testAutohalfAwayUsesHalfMagnitude);
     RUN_TEST(testForwardsFollowsTheFacing);

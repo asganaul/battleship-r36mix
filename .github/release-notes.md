@@ -8,6 +8,8 @@
   menu button no longer trigger the menu while touch controls are active (Back still closes an open menu, and physical
   controllers still open it with Select or Back). Physical controllers also no longer open the menu on B through SDL's
   HIDAPI/Escape fallback.
+- **Level 10 CPUs can use stick jumps with Disable Tap Jump enabled.** The setting now applies only while a human
+  controls the slot, so the CPU can spend its aerial jumps to recover (issue #20).
 
 Nothing changed in the asset pipeline: on the Switch, keep the `BattleShip-Remix.o2r` and `.recipe` you already have.
 Switch builds up to `v2.0.1-port.9` still download the bare `BattleShip-Remix.nro`, so that file stays in this release.

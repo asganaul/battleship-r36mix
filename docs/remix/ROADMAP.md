@@ -62,9 +62,10 @@ on 2026-11-15. Releases are not tracked here: they follow `AGENTS.md` ("Releases
 | M14 Equivalence audit of the non-toggle logic | done 2026-11-17 (T14.1 to T14.6 on 2026-11-16, T14.7 on 2026-11-17): 23 pilot findings, 116 from the 22 audit batches and 36 from the second pass on the parts first left uncovered, each fixed with a lead smoke test, kept as a `deviations.md` row or not reproduced; G04-4 (Random in the 12CB Custom set) implemented under T14.7 |
 | M15 Remix text in the game's display layers | done 2026-11-17: every Remix text is drawn by the game in the asm's display layers; the port overlay is gone |
 | M16 Ledger re-audit follow-ups | open: T16.1 done 2026-11-18 |
+| M17 Reported regressions | open |
 
 - **Next step:** owner passes on the migrated screens; before any tag, build Windows and macOS (not buildable on the Linux machine) and rewrite the release notes Highlights.
-- **Last checkpoint:** T16.1 (2026-11-18): the `prevent_results_bgm_on_css_` guard ported (`docs/bugs/results_bgm_replay_on_exit_2026-11-18.md`).
+- **Last checkpoint:** T17.1 (2026-12-20) restored CPU stick jumps with Disable Tap Jump enabled.
 - **Overall estimate:** 100% by the table at the end of this file, which counts presence (every asm patch hooked); the
   equivalence of the non-toggle logic is what M14 measures.
 
@@ -800,6 +801,13 @@ not hold). Follow-ups land here.
   starting its own screen track.
 
 ---
+
+## M17. Reported regressions
+
+- [x] T17.1 (#20) Apply Disable Tap Jump only to human players. Build passed, 8584 checks passed.
+  Dream Land level 10 runs `before20` and `after20` recorded 0 and 8 ordinary aerial jumps respectively.
+  P2 Bowser jumped and recovered with the preference enabled on every slot.
+- [ ] T17.2 (#21) Check Start, B and Go Back in Bonus Practice 1, 2 and 3 and fix the transition crash.
 
 ## Progress estimate (update at every checkpoint)
 

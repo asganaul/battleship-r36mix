@@ -11,6 +11,12 @@ extern "C" {
 
 int port_enhancement_tap_jump_disabled(int player_index);
 
+/** Apply the slot preference only while a human controls the fighter. */
+static inline int port_enhancement_tap_jump_disabled_for_fighter(int player_index, int is_human)
+{
+    return is_human && port_enhancement_tap_jump_disabled(player_index);
+}
+
 // Hitbox-view debug overlay. Returns the dbObjectDisplayMode the caller should
 // use for the current frame. When the cvar is off this is the entity's own
 // stored display_mode; when on it overrides to a hitbox-display mode so
