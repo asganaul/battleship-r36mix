@@ -16,7 +16,7 @@ Verification by running the real game headless with environment overrides, scree
      the build directory is another one, symlink them into `build/`.
    - Size `-j` from the machine's cores and memory (`nproc` or `sysctl -n hw.ncpu`).
 
-   Run Bash with `dangerouslyDisableSandbox: true` (the game needs the window server).
+   Prefer the Linux offscreen path below for unattended runs. Windowed runs need access to the window server.
 
    The updater version is the newest tag at configure time. After a new release tag, run `cmake -S $PWD -B <build dir>`
    again: a build configured before it opens the "Update available" popup, which blocks the game input, so every run
@@ -27,12 +27,34 @@ Verification by running the real game headless with environment overrides, scree
 4. Prefer `parallel.sh auto ...` for sweeps: `auto` takes the cores minus two, capped at one game per GB of free memory
    (it prints the count). The serial
    scripts stay for one-off runs. Never run two sweeps that write the same run name at once.
-   - Linux with a tiling compositor: a game window on a hidden workspace presents about one frame per second and its run times out;
+   - Windowed Linux with a tiling compositor: a game window on a hidden workspace presents about one frame per second and its run times out;
      keep the windows on the visible workspace. Tiled windows get different sizes, so only serial runs (or floating
      windows of one size) are pixel-identical for an A/B diff. There is no lldb: use `gdb -batch -x <cmds>` (delete a
      breakpoint before `call`ing a function that would hit it).
 5. Long sweeps (stage sweep about 10 s per stage, item sweep about 40 s per item) go in the background
    (`run_in_background`), then wait with Monitor on the `*_DONE` line; do not poll with sleep.
+
+## Running without a visible window
+
+On Linux with SDL2 offscreen support and Mesa, prefer this per-command setup from the repository root.
+It renders real frames without taking focus or playing audio. The scripts expect the executable and assets in `build/`.
+
+```bash
+SDL_VIDEODRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 SDL_AUDIODRIVER=dummy SHOTS=190 \
+  bash .claude/skills/remix-smoke-tests/scripts/scene.sh 16 \
+  .claude/skills/remix-smoke-tests/inputs/css_pick_mario.txt css_offscreen 198
+```
+
+Check the printed `rc=0`, frame count and the actual PNG under `build/agent-shots/vs/css_offscreen/`.
+Verify the selected fighter and check for an updater overlay. For a direct binary run use
+`SSB64_SCREENSHOT_FRAMES` and `SSB64_SCREENSHOT_DIR` plus isolated log and save paths.
+GDB can record sound IDs at `func_800269C0_275C0`. Dummy audio verifies event dispatch only.
+Use the windowed path for hardware rendering, real audio or input focus checks.
+
+On macOS the port selects Metal (`port/port.cpp`), requests a visible SDL window (`gfx_sdl2.cpp`)
+and acquires a drawable from the Metal layer (`gfx_metal.cpp`). Keep the macOS window-server workflow.
+The Linux offscreen command does not validate Metal. Verify frame progress and captures on a Mac before
+claiming a hidden-window mode works there.
 
 ## Scripts (`.claude/skills/remix-smoke-tests/scripts/`)
 
