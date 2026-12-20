@@ -33,9 +33,10 @@ is indexed in [`README.md`](README.md).
   configure line of each platform and the build directories are in `build_and_roms.md`. A new file in `decomp/src` needs
   the configure step again.
 - ROM-derived bytes never go into versioned files. Authorised source: `.toolchain/pkgs/smashremix-src`.
-- Follow the required source parity review in `AGENTS.md`. The asm is the reference. A verified original bug
-  may be corrected in the port. Explain each intentional difference, record its evidence and rationale in
-  `deviations.md` and link the bug or feature document. No parent-fighter fallbacks or containment hacks.
+- The asm is the reference, except where it is itself wrong: an asm bug, a missing piece or something the port already
+  does better is kept or fixed in the port, never copied, and recorded in `deviations.md` (owner policy, 2026-11-15).
+  No fallback to the parent fighter and no containment hacks; a necessary deviation is recorded in `deviations.md` (or
+  a `docs/bugs/` write-up when it comes from a bug).
 - Code in English, no `//` comments that repeat the code. `#ifdef REGION_REMIX` inside vanilla files.
 - References in comments: `torch/` and `libultraship/` are independent repositories, so their comments do not cite docs
   of this repository. `decomp/` may cite `docs/remix/*.md` and `docs/bugs/`. Durable findings go into the topic doc
