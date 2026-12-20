@@ -28,26 +28,28 @@ When you fix a new significant bug, add an entry under `docs/bugs/` using the sl
 
 ## Required source parity review
 
-1. Before changing game behavior, reproduce the report and establish the expected behavior from the original source.
+1. Before changing game behavior, establish the expected behavior from the original source. For a bug, reproduce
+   the report or record the attempted reproduction and any limits on the available evidence.
    For Smash Remix 2.0.1 use `.toolchain/pkgs/smashremix-src/src/` and its include order in `main.asm`.
    For vanilla use the original decomp path without port overrides. Check `docs/remix/deviations.md`, the topic
    document and previous bug reports. Record the source file, scope or function and the observed difference.
    If the reference is missing or inconclusive, report the gap before claiming parity or shipping a behavioral change.
 2. Trace the complete behavior across callers, shared scenes, variants, data tables, macros and later overrides in
-   other files. Check what must stay unchanged. Fix the first point where the port diverges. A symptom disappearing
+   other files. Check what must stay unchanged. Fix the first unintended divergence. A symptom disappearing
    in the reported scene alone does not establish parity.
-3. A verified bug in the original may be fixed in the port. Explicitly state what the original does, how the
-   port differs, why, the affected modes and the evidence for the decision. Document each intentional Remix
-   difference in `docs/remix/deviations.md`, link the bug or feature document and disclose it in the handoff.
+3. Apply the fixed rules in `docs/remix/ROADMAP.md` for original bugs, missing behavior and existing port
+   improvements. Explicitly state what the original does, how the port differs, why, the affected modes and
+   the evidence for the decision. Record intentional Remix differences in `docs/remix/deviations.md` or the
+   relevant `docs/bugs/` write-up for a bug. Link related documents and disclose the difference in the handoff.
    Distinguish observed facts from assumptions. Keep unimplemented behavior tracked as a gap.
-4. For port-only features, identify the extension and its intended contract. Verify the original path with the
-   extension disabled. Document new features in the relevant topic file under `docs/`, including activation,
+4. For port-only features, identify the extension and its intended contract. For optional features, verify the
+   original path with the extension disabled. Document new features in the relevant topic file under `docs/`, including activation,
    defaults, interactions and validation. Link new Remix topics from `docs/remix/README.md` and track incoming work
    and acceptance evidence in `docs/remix/ROADMAP.md`. Update the existing bug write-up for follow-up fixes.
-5. Before pushing or tagging, build locally, run regression tests and exercise the affected paths in the game.
+5. For behavior changes, build locally, run regression tests and exercise every affected path before pushing or tagging.
    Compare with the source, including an unaffected control. Review the final diff adversarially for missed
    overrides, other consumers, bounds and unintended side effects. Record the checks, results and remaining
-   limitations in the bug or feature document. Resolve discrepancies or document them under step 3 first.
+   limitations in the bug or feature document. A documented gap stays open until it passes the roadmap's acceptance tests.
 
 ---
 

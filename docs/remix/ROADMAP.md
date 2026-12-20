@@ -809,6 +809,8 @@ not hold). Follow-ups land here.
   P2 Bowser jumped and recovered with the preference enabled on every slot.
 - [ ] T17.2 (#21) Check Start, B and Go Back in Bonus Practice 1, 2 and 3 and fix the transition crash.
 - [x] T17.3 (#21 follow-up) Apply the original Polygon menu commands at roster load.
+  The earlier macOS selection check confirmed cues 365 and 421 were absent for the Polygons.
+  Both kept cue 774, Polygon Luigi kept cue 43, and regular Luigi still played cue 421.
   Linux build and 8,980 checks passed. VS select compared Polygon Fox and Luigi with the base fighters.
   VS results exercised Link 2, Ness 3 and Luigi 1. See [source comparison and audio checks](../bugs/polygon_selection_coop_panel_2026-12-20.md).
 - [x] T17.4 (#21 follow-up) Apply panel settings to the selected Classic Co-op ally.
