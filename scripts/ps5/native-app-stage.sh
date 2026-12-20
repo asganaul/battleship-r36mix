@@ -109,6 +109,13 @@ done
 } > "$APP/vendor/libprogram_group.a"
 printf 'APP_INCLUDE_PATHS = include\nAPP_STATIC_ARCHIVES = vendor/libprogram_group.a\n' > "$APP/.env"
 
+# Reuse the source downloaded by build-gl-sdk.sh. The boilerplate checks its pinned SHA-256 before extraction.
+for archive in "$TEMPLATE"/.deps/native/zlib/zlib-*.tar.gz; do
+    [[ -f "$archive" ]] || continue
+    mkdir -p "$APP/.deps/native/zlib"
+    cp "$archive" "$APP/.deps/native/zlib/"
+done
+
 # A private, dereferenced copy of the SDK: the AGC link stubs below are written into its lib dir.
 app_sdk="$APP/.deps/native/ps5-payload-sdk"
 if [[ ! -x "$app_sdk/bin/prospero-lld" ]]; then
