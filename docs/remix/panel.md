@@ -44,8 +44,9 @@ Audit ledger (every item closed): `docs/remix/patch_audit.md`, groups g2 (panel 
   value is the CVar `gRemix.Panel.<Key>.P<1..4>` edited in the port menu (Remix > Player Panel). `SSB64_REMIX_PANEL="Size.2=1;Damage.1=50"`
   overrides values for a run (key case-insensitive, value clamped). The 20 custom tag names are `gRemix.Panel.TagName.<1..20>` (Remix >
   Player Tags) or `SSB64_REMIX_TAG_NAMES="2=afk"`.
-- **Reader**: `gmRemixPanel(NAME, player)`. In the Bonus and 1P Game modes only the human port keeps its value, like the asm clearing of
-  the CPU ports. `ftremixpanel.c` holds the creation-time reader of Initial Damage.
+- **Reader**: `gmRemixPanel(NAME, player)`. In Bonus and 1P Game, human ports keep their values. The
+  [selected Classic Co-op CPU ally](../bugs/polygon_selection_coop_panel_2026-12-20.md#classic-co-op-ally-settings)
+  also keeps its values. Game-assigned CPUs receive zero. `ftremixpanel.c` reads Initial Damage at creation.
 - **Menu** (`mnremixcsspanelmenu.c` sprites and layout, `...text.c` labels, `...input.c` presses, `...rules.c` pure rules):
 
 | Asm | Port |
@@ -132,7 +133,8 @@ makes the sprites of each port whose value is not 0, in GObj group 0x0B (hidden 
 `ifremixinputdisplayrules.c` (Top or Bottom, per screen and mode). `ftRemixInputDisplayUpdate` (`ftMainProcUpdateInterrupt`) sends the sample each
 fighter reads this frame (after Input Delay and the D-pad transform; CPU samples too) and `ifRemixInputDisplayApply` tints the buttons, moves the
 joystick and fades its gate. `ifRemixInputDisplayClear` runs from `gmRemixModeSceneClear` at every task start (a Training reset is one), so no block
-keeps sprites of a freed scene. R is shown as R, not as A+Z; the match timer is not moved (`adjust_timer_position_`).
+keeps sprites of a freed scene. R is shown as R. With P4's display at the top, `ifRemixDragonKingHudRulesTimerY`
+moves the timer from Y=30 to Y=52 (`adjust_timer_position_`). Dragon King HUD takes priority at Y=212.
 
 **Size.** `state_table` is copied to `match_state_table`; Giant and Tiny use `multiplier_table`. `ftRemixSizeInitFighter` takes the panel
 value (or the state a mode forces, such as the Remix 1P giant and tiny stages) and sets the multiplier (Giant 2.25, Tiny 0.5) except on How

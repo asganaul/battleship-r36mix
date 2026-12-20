@@ -33,10 +33,9 @@ is indexed in [`README.md`](README.md).
   configure line of each platform and the build directories are in `build_and_roms.md`. A new file in `decomp/src` needs
   the configure step again.
 - ROM-derived bytes never go into versioned files. Authorised source: `.toolchain/pkgs/smashremix-src`.
-- The asm is the reference, except where it is itself wrong: an asm bug, a missing piece or something the port already
-  does better is kept or fixed in the port, never copied, and recorded in `deviations.md` (owner policy, 2026-11-15).
-  No fallback to the parent fighter and no containment hacks; a necessary deviation is recorded in `deviations.md` (or
-  a `docs/bugs/` write-up when it comes from a bug).
+- Follow the required source parity review in `AGENTS.md`. The asm is the reference. A verified original bug
+  may be corrected in the port. Explain each intentional difference, record its evidence and rationale in
+  `deviations.md` and link the bug or feature document. No parent-fighter fallbacks or containment hacks.
 - Code in English, no `//` comments that repeat the code. `#ifdef REGION_REMIX` inside vanilla files.
 - References in comments: `torch/` and `libultraship/` are independent repositories, so their comments do not cite docs
   of this repository. `decomp/` may cite `docs/remix/*.md` and `docs/bugs/`. Durable findings go into the topic doc
@@ -65,7 +64,7 @@ on 2026-11-15. Releases are not tracked here: they follow `AGENTS.md` ("Releases
 | M17 Reported regressions | open |
 
 - **Next step:** owner passes on the migrated screens; before any tag, build Windows and macOS (not buildable on the Linux machine) and rewrite the release notes Highlights.
-- **Last checkpoint:** T17.3 and T17.4 (2026-12-20) corrected Polygon selection audio and co-op ally panel settings.
+- **Last checkpoint:** T17.3 and T17.4 (2026-12-20) corrected Polygon menu scripts and co-op ally panel settings.
 - **Overall estimate:** 100% by the table at the end of this file, which counts presence (every asm patch hooked); the
   equivalence of the non-toggle logic is what M14 measures.
 
@@ -808,9 +807,9 @@ not hold). Follow-ups land here.
   Dream Land level 10 runs `before20` and `after20` recorded 0 and 8 ordinary aerial jumps respectively.
   P2 Bowser jumped and recovered with the preference enabled on every slot.
 - [ ] T17.2 (#21) Check Start, B and Go Back in Bonus Practice 1, 2 and 3 and fix the transition crash.
-- [x] T17.3 (#21 follow-up) Suppress inherited voices during the original Polygons' selection poses.
-  macOS VS character select no longer plays Fox cue 365 or Luigi cue 421 for the Polygons.
-  Cue 774 still plays for both, Polygon Luigi keeps cue 43, and regular Luigi still plays cue 421.
+- [x] T17.3 (#21 follow-up) Apply the original Polygon menu commands at roster load.
+  Linux build and 8,980 checks passed. VS select compared Polygon Fox and Luigi with the base fighters.
+  VS results exercised Link 2, Ness 3 and Luigi 1. See [source comparison and audio checks](../bugs/polygon_selection_coop_panel_2026-12-20.md).
 - [x] T17.4 (#21 follow-up) Apply panel settings to the selected Classic Co-op ally.
   macOS smoke entered stage 1 with a CPU Donkey Kong ally and Link as the enemy.
   The headless reader test passed with the fix and failed on the previous build. Full suite passed 8627 checks.

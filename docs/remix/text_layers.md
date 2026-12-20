@@ -218,10 +218,10 @@ Show Action rows and Input Display still draw. `ifRemixInputDisplayClear` runs f
 
 ## Differences from Remix
 
-- The VS timer is not lowered when the Input Display of port 4 is at the top (`adjust_timer_position_`, a separate patch of the
-  timer; see `patch_audit_scopes.md`).
-- On the Bonus 1 and 2 select, ": Set Stage" shares the layer of the MODE row (group 0x19) instead of the asm group 0x1A.
-- On the character selects the D-pad icon, variant icons and flag sprites of the indicators stay in display link 28 (made there
+- Open gap on Bonus 1 and 2 select. `mnremixbonusmodes.c` places ": Set Stage" in the MODE layer (0x19).
+  `Bonus.asm` lines 129–130 use 0x1A. The visual impact has not been verified.
+- Open gap on character select (`CharacterSelect.asm` line 4617, `mnremixcssindicators.c`).
+  The D-pad icon, variant icons and flag sprites of the indicators stay in display link 28 (made there
   before the layers existed), so on the VS select the fighter model still draws over them; only the marks and the stock numbers
   are in room 0x38.
 - The squeeze of a string wider than its limit and the layout rules follow `Render.apply_max_width_`; the one row in
