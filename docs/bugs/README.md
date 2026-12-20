@@ -6,6 +6,7 @@ This directory documents significant bugs encountered during the port, their sym
 
 | Date | Slug | Summary |
 |------|------|---------|
+| 2026-12-20 | [polygon_selection_coop_panel](polygon_selection_coop_panel_2026-12-20.md) | #21 Original Polygons inherited selection voices and selected Classic Co-op CPU allies lost their player panel settings |
 | 2026-12-20 | [cpu_tap_jump](cpu_tap_jump_2026-12-20.md) | #20 Disable Tap Jump blocked CPU recovery on slots configured for humans |
 | 2026-12-07 | [android_random_menu_open](android_random_menu_open_2026-12-07.md) | Android: system Back gestures, off-button drags from the hamburger overlay, and SDL2's HIDAPI/unattached-pad `B -> ESC` fallback could open the Port Menu mid-match; Back now only opens the menu with a physical controller, gesture exclusion + release bounds guard touch, HIDAPI is disabled before pre-init, and `ImGuiKey_Escape` no longer toggles the menu on Android |
 | 2026-12-03 | [remix_master_hand_non_boss_defeat](remix_master_hand_non_boss_defeat_2026-12-03.md) | Issue #15: a Master Hand reaching its hit points outside the 1P final stage (co-op partner, VS) started the stage defeat sequence and crashed on its missing wallpaper; it now loses a stock and respawns |

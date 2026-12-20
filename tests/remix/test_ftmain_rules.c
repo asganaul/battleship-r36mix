@@ -17,6 +17,19 @@
 
 #define TEST_PI 3.14159265F
 
+/** Checks that the original Polygon selection poses keep effects and lose only voices. */
+static void testOriginalPolygonSelectionPosesSkipVoices(void)
+{
+    for (int fkind = REMIX_ID_NMARIO; fkind <= REMIX_ID_NNESS; fkind++)
+    {
+        CHECK_EQ(1, ftRemixMainSuppressPolygonCssVoice(fkind, 1, 1));
+        CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(fkind, 1, 0));
+        CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(fkind, 0, 1));
+    }
+    CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(REMIX_ID_LUIGI, 1, 1));
+    CHECK_EQ(0, ftRemixMainSuppressPolygonCssVoice(REMIX_ID_NWOLF, 1, 1));
+}
+
 static void testMapStarFightersAreKirbyJKirbyAndDedede(void)
 {
     CHECK_TRUE(ftRemixMainIsMapStarFighter(REMIX_ID_KIRBY));
@@ -232,6 +245,7 @@ static void testWaddleDooBeamWithoutLrFallsBackToPositions(void)
 void remixTestFtMainRules(void)
 {
     printf("ftmain rules\n");
+    RUN_TEST(testOriginalPolygonSelectionPosesSkipVoices);
     RUN_TEST(testMapStarFightersAreKirbyJKirbyAndDedede);
     RUN_TEST(testMarinaThrownFiles);
     RUN_TEST(testSandbagLandsOnHeadWhenUpsideDown);

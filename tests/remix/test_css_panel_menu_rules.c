@@ -9,10 +9,21 @@
 
 #include <string.h>
 
+#include "gm/gmremixpanelrules.h"
 #include "mn/mnplayers/mnremixcsspanelmenurules.h"
 #include "remix/remix_roster_data.h"
 
 #define LIST_CAPACITY MNREMIX_PANELMENU_ITEM_COUNT
+
+/** Checks that only the selected CPU ally can keep panel settings in a guarded match. */
+static void testOnlyTheSelectedCpuAllyKeepsPanelSettings(void)
+{
+    CHECK_EQ(1, gmRemixPanelIsSelectedCpuAlly(1, 1, 0));
+    CHECK_EQ(1, gmRemixPanelIsSelectedCpuAlly(3, 3, 0));
+    CHECK_EQ(0, gmRemixPanelIsSelectedCpuAlly(2, 1, 0));
+    CHECK_EQ(0, gmRemixPanelIsSelectedCpuAlly(1, 1, 1));
+    CHECK_EQ(0, gmRemixPanelIsSelectedCpuAlly(1, -1, 0));
+}
 
 static int listItems(int mode, int is_cpu, int *items)
 {
@@ -513,6 +524,7 @@ static void testCssHatMagicGivesTheNoneFighter(void)
 
 void remixTestCssPanelMenuRules(void)
 {
+    RUN_TEST(testOnlyTheSelectedCpuAllyKeepsPanelSettings);
     RUN_TEST(testVsHumanListsEighteenItemsWithoutHandicapAndPractice);
     RUN_TEST(testVsCpuListsHandicapAndNoHumanOnlyItems);
     RUN_TEST(testTrainingListsHaveNoStockDamagePoisonOrPractice);

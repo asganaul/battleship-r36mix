@@ -65,7 +65,7 @@ on 2026-11-15. Releases are not tracked here: they follow `AGENTS.md` ("Releases
 | M17 Reported regressions | open |
 
 - **Next step:** owner passes on the migrated screens; before any tag, build Windows and macOS (not buildable on the Linux machine) and rewrite the release notes Highlights.
-- **Last checkpoint:** T17.1 (2026-12-20) restored CPU stick jumps with Disable Tap Jump enabled.
+- **Last checkpoint:** T17.3 and T17.4 (2026-12-20) corrected Polygon selection audio and co-op ally panel settings.
 - **Overall estimate:** 100% by the table at the end of this file, which counts presence (every asm patch hooked); the
   equivalence of the non-toggle logic is what M14 measures.
 
@@ -808,6 +808,12 @@ not hold). Follow-ups land here.
   Dream Land level 10 runs `before20` and `after20` recorded 0 and 8 ordinary aerial jumps respectively.
   P2 Bowser jumped and recovered with the preference enabled on every slot.
 - [ ] T17.2 (#21) Check Start, B and Go Back in Bonus Practice 1, 2 and 3 and fix the transition crash.
+- [x] T17.3 (#21 follow-up) Suppress inherited voices during the original Polygons' selection poses.
+  macOS VS character select no longer plays Fox cue 365 or Luigi cue 421 for the Polygons.
+  Cue 774 still plays for both, Polygon Luigi keeps cue 43, and regular Luigi still plays cue 421.
+- [x] T17.4 (#21 follow-up) Apply panel settings to the selected Classic Co-op ally.
+  macOS smoke entered stage 1 with a CPU Donkey Kong ally and Link as the enemy.
+  The headless reader test passed with the fix and failed on the previous build. Full suite passed 8627 checks.
 
 ## Progress estimate (update at every checkpoint)
 

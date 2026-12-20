@@ -10,6 +10,10 @@
   HIDAPI/Escape fallback.
 - **Level 10 CPUs can use stick jumps with Disable Tap Jump enabled.** The setting now applies only while a human
   controls the slot, so the CPU can spend its aerial jumps to recover (issue #20).
+- **The original Polygons no longer play their base fighters' voices when selected.** Their animations, sound effects,
+  and Polygon Team announcer call still play (issue #21).
+- **The selected CPU ally in Classic Co-op keeps its player panel options.** Size, visibility, and starting items
+  now carry over from character select (issue #21).
 
 Nothing changed in the asset pipeline: on the Switch, keep the `BattleShip-Remix.o2r` and `.recipe` you already have.
 Switch builds up to `v2.0.1-port.9` still download the bare `BattleShip-Remix.nro`, so that file stays in this release.
