@@ -156,6 +156,8 @@ A release is a `v*` tag pushed on `feature/remix-port`; `.github/workflows/relea
 and publishes a draft whose body is `.github/release-notes.md`. Every new tag ships updated notes: before tagging,
 rewrite the `## Highlights` section of `.github/release-notes.md` for what this release changes (and the Install /
 Files sections when they change) and commit it, so the draft never repeats the previous release's text.
+Keep the notes current between tags: a commit with a user-visible change also adds its line to `## Highlights`, and the
+first one after a release replaces the published text.
 
 A test build for a reporter is the same workflow run by hand with a release candidate version
 (`gh workflow run release-remix.yml --ref feature/remix-port -f version=v2.0.1-port.<next>-rc.1`): no tag and no release.
