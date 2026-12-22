@@ -35,7 +35,7 @@ The title image and the announcer of the CSS are in `mn/mnplayers/mnremixcssmode
 ## Timed Stock (`TimedStock.asm`)
 
 - The Stock rule of the VS menu stores `game_rules = SCBATTLE_GAMERULE_TIMED_STOCK` (time | stock, value 3, `mnVSModeSaveSettings`) for free-for-all and team battles. The time limit is the one of the
-  state (`time_limit`, chosen with the Time rule); `SCBATTLE_TIMELIMIT_INFINITE` (100) does not start the timer. The pure stock rules of the port (competitive ruleset, Classic Co-op) keep `game_rules == 2`.
+  state (`time_limit`, chosen with the Time rule); `SCBATTLE_TIMELIMIT_INFINITE` (100) does not start the timer. The pure stock rules of the port (competitive ruleset, 1P Game Co-op) keep `game_rules == 2`.
 - The HUD timer and the end by time test the TIME bit; stock tests the STOCK bit. The places that compared `== TIME` were adjusted: the single stock icon (`mnPlayersVSSetSceneData`, `netreplay.c`) and the results.
 - Results: `mnVSResultsInitRankings` uses the stock places when the stock ended before the timer and the time score when the timer ran out (`gmRemixTimedStockUsesTimeScore`, asm `pick_scoring_`).
   `mnVSResultsGetPointsDirect` returns `((initial stocks - falls + 1) << 12) - final damage` (`gmRemixTimedStockScore`, asm `score_fix_`); with no stock left the score is 0. Tug of War uses

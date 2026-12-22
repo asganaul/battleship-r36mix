@@ -13,7 +13,7 @@ Neither has a second player in 1P, so the co-op rule is a port extension.
 
 **Fix.** `sc1PCoopRulesTeamAttack` (`sc/sc1pmode/sc1pcooprules.c`): in a co-op run the setting decides, otherwise the table
 does. The Remix mode setups still run after it. The flag covers every team, so with the setting off the enemies of one
-team cannot hit each other either, as in the original co-op design (`docs/classic_coop.md`).
+team cannot hit each other either, as in the original co-op design (`docs/1p_game_coop.md`).
 
 **Validation.** Linux, offscreen. Stage 0, Mario smashing toward a human Fox partner: 17 damage before the fix with the
 setting on or off; after it, 17 with the setting on and none with it off. The flag was read under gdb after the stage

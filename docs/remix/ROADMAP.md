@@ -816,7 +816,7 @@ not hold). Follow-ups land here.
   Both kept cue 774, Polygon Luigi kept cue 43, and regular Luigi still played cue 421.
   Linux build and 8,980 checks passed. VS select compared Polygon Fox and Luigi with the base fighters.
   VS results exercised Link 2, Ness 3 and Luigi 1. See [source comparison and audio checks](../bugs/polygon_selection_coop_panel_2026-12-20.md).
-- [x] T17.4 (#21 follow-up) Apply panel settings to the selected Classic Co-op ally.
+- [x] T17.4 (#21 follow-up) Apply panel settings to the selected 1P Game Co-op ally.
   macOS smoke entered stage 1 with a CPU Donkey Kong ally and Link as the enemy.
   The headless reader test passed with the fix and failed on the previous build. Full suite passed 8627 checks.
 - [x] T17.5 (#23) Draw polygons when the host heap sits below 4 GB. The simulated low heap went from 39,370 skipped

@@ -24,7 +24,7 @@ closed slot has no fighter and no placed token. In the Option block of the 1P sc
 **Fix.** One rule, `mnPlayersVSIsSlotClosed`, now covers both screens: the buttons of a closed slot do nothing, its controller
 counts as unplugged and its panel is hidden. The co-op screen also stopped looking like a VS match: it shows two panels next to
 the title and the Level and Stock options of the 1P character select (`mnplayerscoop.c`, see
-[classic_coop](../classic_coop.md)).
+[1p_game_coop](../1p_game_coop.md)).
 
 **Validation.** Linux, offscreen, through the 1P menu. The owner also validated the new build on a Switch.
 

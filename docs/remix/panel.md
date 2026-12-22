@@ -45,7 +45,7 @@ Audit ledger (every item closed): `docs/remix/patch_audit.md`, groups g2 (panel 
   overrides values for a run (key case-insensitive, value clamped). The 20 custom tag names are `gRemix.Panel.TagName.<1..20>` (Remix >
   Player Tags) or `SSB64_REMIX_TAG_NAMES="2=afk"`.
 - **Reader**: `gmRemixPanel(NAME, player)`. In Bonus and 1P Game, human ports keep their values. The
-  [selected Classic Co-op CPU ally](../bugs/polygon_selection_coop_panel_2026-12-20.md#classic-co-op-ally-settings)
+  [selected 1P Game Co-op CPU ally](../bugs/polygon_selection_coop_panel_2026-12-20.md#classic-co-op-ally-settings)
   also keeps its values. Game-assigned CPUs receive zero. `ftremixpanel.c` reads Initial Damage at creation.
 - **Menu** (`mnremixcsspanelmenu.c` sprites and layout, `...text.c` labels, `...input.c` presses, `...rules.c` pure rules):
 

@@ -2,7 +2,7 @@
 
 Neither the original game nor Smash Remix has a co-op 1P Game: this mode exists only in the port. The menu called it "Classic
 Co-op" until 2026-12-22. The game has no mode named Classic, so the visible name is now "1P Game Co-op"; the CVars
-(`gEnhancements.ClassicCoop*`), files and functions keep the old name so saved settings still work.
+(`gEnhancements.ClassicCoop*`), code files and functions keep the old name so saved settings still work.
 
 Port feature (2026-06-10): a second human or a CPU ally can join the entire 1P
 Game run. Gated behind **Settings → Gameplay → "1P Game Co-op (Needs
@@ -38,15 +38,22 @@ reload)"** — default **ON** (**OFF** in the Smash Remix build), latched once a
     `gSCManagerSceneData.player/fkind/costume` (mirroring
     `mnPlayers1PGameSetSceneData`) and persists difficulty/stocks to
     `gSCManagerBackupData` + `lbBackupWrite()`.
-- **Handoff**: `SCCommonData` grew 4 `#ifdef PORT` tail fields:
+- **Handoff**: `SCCommonData` grew 6 `#ifdef PORT` tail fields:
   `coop_player2` (controller port, `SCCOMMON_COOP_NO_PLAYER2`/0xFF = no P2),
-  `coop_fkind2`, `coop_costume2`, `coop_shade2`. Humans are collected in
-  ascending slot order, so `player < coop_player2` always.
+  `coop_fkind2`, `coop_costume2`, `coop_shade2`, `coop_pkind2` (human or
+  CPU) and `coop_level2` (CPU level). P1 is the first slot with a confirmed
+  human; the partner is the other slot when it has a fighter, human or CPU.
+  With a CPU in the first slot, `coop_player2` is lower than `player`, so
+  nothing may assume an order between them.
   "Co-op active" everywhere is one predicate: `sc1PManagerIsCoopActive()`
   (`sc1pmanager.c`) = latched toggle AND `coop_player2 != 0xFF`.
   The handoff is scrubbed at boot (`scmanager.c`), on every 1P Mode menu
   entry (`mn1PModeInitVars`), and by the stock 1P CSS — stale-state paths
   (training, bonus practice, solo runs) can never see a phantom P2.
+- **CPU ally**: a CPU partner plays every stage a human one would, at the
+  level chosen on the panel, with the grey CPU colour and the CP tag. It
+  keeps its player panel options (`gmremixpanel.c`,
+  [panel](remix/panel.md)).
 - **Slots**: P2 keeps their real controller port as the slot index (input
   binds `&gSYControllerDevices[slot]`); the manager re-points
   `ally_players[0]` to that port, so every "ally slot" path treats P2 as
@@ -100,11 +107,15 @@ reload)"** — default **ON** (**OFF** in the Smash Remix build), latched once a
 `decomp/src/sc/sc1pmode/sc1pmanager.{c,h}`,
 `decomp/src/sc/sc1pmode/sc1pgame.c`,
 `decomp/src/sc/sc1pmode/sc1pbonusstage.c`,
+`decomp/src/sc/sc1pmode/sc1pcooprules.{c,h}`,
+`decomp/src/sc/sc1pmode/sc1pintro.c`,
 `decomp/src/mn/mn1pmode/mn1pmode.c`,
+`decomp/src/mn/mn1pmode/mnremix1pmode.c`,
 `decomp/src/mn/mnplayers/mnplayersvs.c`,
 `decomp/src/mn/mnplayers/mnplayerscoop.{c,h}`,
 `decomp/src/mn/mnplayers/mnplayerscooprules.{c,h}`,
 `decomp/src/mn/mnplayers/mnplayers1pgame.c`,
+`decomp/src/gm/gmremixpanel.c`,
 `decomp/src/ft/ftcommon/ftcommondead.c`.
 
 ## Debug / testing
@@ -126,7 +137,11 @@ solo control runs; normal VS CSS boot (extra file in
 `dMNPlayersVSFileIDs` did not overflow the 120-entry reloc status buffer);
 title/menu boots.
 
-**Still needs hands-on verification (two controllers):** CSS flow in
-classic context (B-out), in-game feel (HUD spread in bonus stages —
+Verified 2026-12-22 on the Smash Remix build, through the 1P menu: two
+humans, a CPU ally and one player reach stage 1, and BACK returns to the 1P
+Mode menu. The owner validated the character select on a Switch.
+
+**Still needs hands-on verification (two controllers):** holding B to leave
+the CSS, in-game feel (HUD spread in bonus stages —
 P2 meter at x=200), continue screen revive-both, full run to
 ending/credits, and the toggle-off byte-identical regression.

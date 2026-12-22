@@ -66,7 +66,7 @@ VS demo, credits, boot).
 - `timeouts.asm` (11 patches): each patch turns the `bne` of the 18000-frame idle counter (5 minutes) into `b`, so no screen returns to the
   title by idling. Port: `mnremixtimeouts.{c,h}` (`MenuReturns`, `VSReturns`, `CSSReturns` over a core that returns FALSE under
   `REGION_REMIX`) is used by `mnmodeselect.c`, `mn1pmode.c`, `mnoption.c`, `mndata.c`, `mnmaps.c`, `mnvsmode.c`, `mnvsoptions.c` and the four CSS.
-  The counters still count and re-arm on input; only the screen change is gone. In the VS CSS the `#ifdef PORT` Classic Co-op idle exit also
+  The counters still count and re-arm on input; only the screen change is gone. In the VS CSS the `#ifdef PORT` 1P Game Co-op idle exit also
   stops.
 - `Cheats.asm`: only the word at 0x42B3A is live; every other instruction in the file is commented out, so nothing is ported. The port keeps
   its own `gCheats.UnlockAll` (`lb/lbbackup.c`).

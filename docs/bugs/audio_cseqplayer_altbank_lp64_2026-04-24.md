@@ -23,7 +23,7 @@ The MIDI handler in `n_env.c` picks between the three banks via the idiom `*(&se
 - **N64:** `ALBank *` is 4 bytes and `s32` is 4 bytes. `(&seqp->bank)[0..2]` walks three 4-byte slots cleanly, each interpreted as an `ALBank *`.
 - **LP64:** `ALBank *` is 8 bytes, `s32` is 4 bytes. `(&seqp->bank)[1]` reads 8 bytes starting 8 bytes past `&bank`, which means it reads `unknown0 || unknown1` concatenated — a garbage pointer. `(&seqp->bank)[2]` reads 8 bytes past that into `uspt`.
 
-Compounding the problem, the alt-bank *writes* at `case (AL_SEQ_END_EVT+20)/+21` used `(s32)(intptr_t)seqp->nextEvent.msg.spseq.seq` — the exact pattern in the [Implicit-int LP64 trunc trap](../project_itstruct_arrow_trunc.md) memo, truncating a 64-bit host pointer to 32 bits before storing.
+Compounding the problem, the alt-bank *writes* at `case (AL_SEQ_END_EVT+20)/+21` used `(s32)(intptr_t)seqp->nextEvent.msg.spseq.seq` — the exact pattern in the [Implicit-int LP64 trunc trap](item_arrow_gobj_implicit_int_2026-04-20.md) write-up, truncating a 64-bit host pointer to 32 bits before storing.
 
 Effect: any `AL_MIDI_FX_CTRL_4` with `byte2 ∈ {1, 2}` would read a bogus pointer; any `n_alCSPSetBank_Alt(seqp, bank, 1|2)` would truncate the bank pointer on write.
 
