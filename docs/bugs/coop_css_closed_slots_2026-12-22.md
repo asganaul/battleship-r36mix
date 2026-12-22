@@ -26,7 +26,7 @@ counts as unplugged and its panel is hidden. The co-op screen also stopped looki
 the title and the Level and Stock options of the 1P character select (`mnplayerscoop.c`, see
 [classic_coop](../classic_coop.md)).
 
-**Validation.** Linux, offscreen, through the 1P menu.
+**Validation.** Linux, offscreen, through the 1P menu. The owner also validated the new build on a Switch.
 
 | Check | Before | After |
 |---|---|---|
