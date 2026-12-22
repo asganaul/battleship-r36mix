@@ -10,9 +10,11 @@
   4 GB, every 3D model was skipped and only the menus and backdrops showed (issue #23).
 - **Co-op Friendly Fire works on the 1P Game Co-op battle stages again.** With it off, partners no longer hit each
   other (issue #24).
-- **1P Game Co-op has its own character select.** It shows two players and the 1P Game options instead of the VS screen,
-  where players 3 and 4 could join and were then dropped. The option was called Classic Co-op before; your saved setting
-  still applies.
+- **1P Game Co-op has its own character select.** It shows two player panels with the Level and Stock options instead of
+  the VS screen, where players 3 and 4 could join and were then dropped. The option was called Classic Co-op before; your
+  saved setting still applies.
+- **The announcer no longer says "Mario" for an empty slot.** It happened when adding a player in 1P Game Co-op and when
+  pressing the 2P button in the 12-Character Battle.
 - **One failed audio start no longer mutes the game for good.** The game tries the other audio drivers, and installs
   already stuck without sound recover on the next launch (issue #22, still being investigated on SteamOS).
 
