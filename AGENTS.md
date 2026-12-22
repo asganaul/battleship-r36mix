@@ -157,6 +157,11 @@ and publishes a draft whose body is `.github/release-notes.md`. Every new tag sh
 rewrite the `## Highlights` section of `.github/release-notes.md` for what this release changes (and the Install /
 Files sections when they change) and commit it, so the draft never repeats the previous release's text.
 
+A test build for a reporter is the same workflow run by hand with a release candidate version
+(`gh workflow run release-remix.yml --ref feature/remix-port -f version=v2.0.1-port.<next>-rc.1`): no tag and no release.
+The updater offers the last published release to it, because it only checks that the versions differ. Link the artifact
+on the issue and tell the reporter not to accept the update until the next release is out.
+
 ---
 
 ## Nothing private or temporary in the repository

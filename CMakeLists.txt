@@ -65,11 +65,14 @@ include(FetchContent) # pull discord-rpc from GitHub (desktop only)
 # Version string for the built-in updater. String-compared exactly against
 # the name returned by GitHub's /tags API, so it must match the release tag
 # character-for-character (suffix-and-all). Resolution order:
-#   1. -DBATTLESHIP_VERSION=... passed by the caller (release CI sets this
-#      to $GITHUB_REF_NAME).
+#   1. -DBATTLESHIP_VERSION=... passed by the caller, or the environment
+#      variable of the same name (test builds of the release workflow).
 #   2. `git describe --tags --abbrev=0` for local builds at a tagged commit.
 #   3. "dev" fallback for source tarballs / shallow CI checkouts — those
 #      builds always show "update available", which is the right signal.
+if(NOT BATTLESHIP_VERSION AND NOT "$ENV{BATTLESHIP_VERSION}" STREQUAL "")
+    set(BATTLESHIP_VERSION "$ENV{BATTLESHIP_VERSION}")
+endif()
 if(NOT BATTLESHIP_VERSION)
     find_package(Git QUIET)
     if(Git_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")

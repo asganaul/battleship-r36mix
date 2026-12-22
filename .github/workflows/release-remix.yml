@@ -16,12 +16,18 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version a test build reports, e.g. v2.0.1-port.18-rc.1 (empty: the last tag)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 env:
   SSB64_VERSION: remix
+  BATTLESHIP_VERSION: ${{ inputs.version }}
 
 jobs:
   build-macos:
@@ -241,7 +247,7 @@ jobs:
         working-directory: android
         run: |
           ./gradlew --no-daemon assembleRelease -Pssb64.version=remix -Pssb64.abis=arm64-v8a \
-            -Pssb64.versionName="$GITHUB_REF_NAME" -Pssb64.versionCode="$(git rev-list --count HEAD)"
+            -Pssb64.versionName="${BATTLESHIP_VERSION:-$GITHUB_REF_NAME}" -Pssb64.versionCode="$(git rev-list --count HEAD)"
       - name: Stage APK
         run: |
           mkdir -p dist/android
