@@ -20,6 +20,7 @@ extern void remixTestTwelveCBModesRules(void);
 extern void remixTest1PGameRules(void);
 extern void remixTest1PIntroRules(void);
 extern void remixTest1PRetryRules(void);
+extern void remixTest1PCoopRules(void);
 extern void remixTest1PBonusStageRules(void);
 extern void remixTestEnvMapRules(void);
 extern void remixTestGameEndWaitRules(void);
@@ -161,6 +162,7 @@ int main(void)
     remixTest1PGameRules();
     remixTest1PIntroRules();
     remixTest1PRetryRules();
+    remixTest1PCoopRules();
     remixTest1PBonusStageRules();
     remixTestEnvMapRules();
     remixTestGameEndWaitRules();

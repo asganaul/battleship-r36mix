@@ -15,6 +15,7 @@ add_executable(remix_mode_tests EXCLUDE_FROM_ALL
     test_1p_game_rules.c
     test_1p_intro_rules.c
     test_1p_retry_rules.c
+    test_1p_coop_rules.c
     test_1p_bonusstage_rules.c
     test_envmap_rules.c
     test_envcolor_rules.c
@@ -161,6 +162,7 @@ add_executable(remix_mode_tests EXCLUDE_FROM_ALL
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1premixgamerules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pintrorules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1premixretryrules.c
+    ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pcooprules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pbonusstagerules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sys/sysremixenvmaprules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/gm/gmremixgameendwaitrules.c

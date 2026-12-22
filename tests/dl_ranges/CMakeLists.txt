@@ -1,5 +1,6 @@
 # Headless unit tests of the display list range registry (port/port_dl_ranges.cpp) and of the walk-off rule the
-# interpreter applies to its answers (libultraship fast/dl_walk_bounds.h): no ROM, no window, no libultraship build.
+# interpreter applies to its answers (libultraship fast/dl_walk_bounds.h), and of the low address classes
+# (fast/low_address.h): no ROM, no window, no libultraship build.
 # One command: cmake --build <build> --target run_dl_ranges_tests
 add_executable(dl_ranges_tests EXCLUDE_FROM_ALL
     test_dl_ranges.cpp

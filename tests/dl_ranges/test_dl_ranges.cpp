@@ -1,4 +1,5 @@
 #include "fast/dl_walk_bounds.h"
+#include "fast/low_address.h"
 #include "port_dl_ranges.h"
 #include "port_frame_profile.h"
 
@@ -155,6 +156,21 @@ void shouldKeepWindowsApart_whenRangesAreAdjacent() {
            "the walked-past span starts at the end of the adjacent range");
 }
 
+void shouldProbeLowHeapAddresses_insteadOfRejectingThem() {
+    // Given
+    using Fast::ClassifyLowAddress;
+    using Fast::LowAddressClass;
+
+    // When / Then
+    expect(ClassifyLowAddress(0x6A1ACA70) == LowAddressClass::AmbiguousLow, "a Windows low heap address needs a probe");
+    expect(ClassifyLowAddress(0x10000000) == LowAddressClass::AmbiguousLow, "the first address above the segments needs a probe");
+    expect(ClassifyLowAddress(0xFFFFFFFF) == LowAddressClass::AmbiguousLow, "the last address below 4 GB needs a probe");
+    expect(ClassifyLowAddress(0x0FFFFFFF) == LowAddressClass::SegmentLeftover, "the last segmented address is a leftover");
+    expect(ClassifyLowAddress(0x0E000000) == LowAddressClass::SegmentLeftover, "a raw segment address is a leftover");
+    expect(ClassifyLowAddress(0x100000000) == LowAddressClass::Host, "4 GB and above is a host pointer");
+    expect(ClassifyLowAddress(0) == LowAddressClass::Host, "null keeps its own handling");
+}
+
 } // namespace
 
 int main() {
@@ -169,6 +185,7 @@ int main() {
     shouldSplitSpan_whenAnotherRangeEndsInsideTheWindow();
     shouldStopWalk_onlyOnTheCommandsRightAfterARange();
     shouldKeepWindowsApart_whenRangesAreAdjacent();
+    shouldProbeLowHeapAddresses_insteadOfRejectingThem();
 
     if (sFailures != 0) {
         std::printf("dl range tests: %d failed\n", sFailures);

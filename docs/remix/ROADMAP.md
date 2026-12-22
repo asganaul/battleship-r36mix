@@ -65,7 +65,7 @@ on 2026-11-15. Releases are not tracked here: they follow `AGENTS.md` ("Releases
 | M17 Reported regressions | open |
 
 - **Next step:** owner passes on the migrated screens; before any tag, build Windows and macOS (not buildable on the Linux machine) and rewrite the release notes Highlights.
-- **Last checkpoint:** T17.3 and T17.4 (2026-12-20) corrected Polygon menu scripts and co-op ally panel settings.
+- **Last checkpoint:** T17.5 and T17.6 (2026-12-22) fixed the missing polygons on low heaps and the co-op friendly fire setting.
 - **Overall estimate:** 100% by the table at the end of this file, which counts presence (every asm patch hooked); the
   equivalence of the non-toggle logic is what M14 measures.
 
@@ -808,6 +808,9 @@ not hold). Follow-ups land here.
   Dream Land level 10 runs `before20` and `after20` recorded 0 and 8 ordinary aerial jumps respectively.
   P2 Bowser jumped and recovered with the preference enabled on every slot.
 - [ ] T17.2 (#21) Check Start, B and Go Back in Bonus Practice 1, 2 and 3 and fix the transition crash.
+  Lead: the bad token in the report (0x2DC) equals the high half of that process's heap pointers (0x2DC_xxxxxxxx), so
+  `lbCommonMakeSObjForGObj` got a `Sprite *` that pointed at host pointers. Not reproduced on Linux: on the Bonus 1 and 2
+  CSS every sprite lies inside a loaded file, with a new and a used save.
 - [x] T17.3 (#21 follow-up) Apply the original Polygon menu commands at roster load.
   The earlier macOS selection check confirmed cues 365 and 421 were absent for the Polygons.
   Both kept cue 774, Polygon Luigi kept cue 43, and regular Luigi still played cue 421.
@@ -816,6 +819,12 @@ not hold). Follow-ups land here.
 - [x] T17.4 (#21 follow-up) Apply panel settings to the selected Classic Co-op ally.
   macOS smoke entered stage 1 with a CPU Donkey Kong ally and Link as the enemy.
   The headless reader test passed with the fix and failed on the previous build. Full suite passed 8627 checks.
+- [x] T17.5 (#23) Draw polygons when the host heap sits below 4 GB. The simulated low heap went from 39,370 skipped
+  vertex loads to none, pixel-identical to the normal run. See [low_heap_vertices](../bugs/low_heap_vertices_2026-12-22.md).
+- [x] T17.6 (#24) Apply Co-op Friendly Fire on the battle stages. Team attack checked on seven co-op stages and on the solo,
+  Multi-Man, Cruel and Bonus 3 controls. See [coop_friendly_fire](../bugs/coop_friendly_fire_2026-12-22.md).
+- [ ] T17.7 (#22) No audio on SteamOS. A failed start no longer disables sound for good; the cause of the first failure on
+  the reporter's device needs its log. See [audio_null_backend_saved](../bugs/audio_null_backend_saved_2026-12-22.md).
 
 ## Progress estimate (update at every checkpoint)
 
