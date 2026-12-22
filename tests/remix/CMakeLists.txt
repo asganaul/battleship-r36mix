@@ -163,6 +163,7 @@ add_executable(remix_mode_tests EXCLUDE_FROM_ALL
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pintrorules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1premixretryrules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pcooprules.c
+    ${CMAKE_SOURCE_DIR}/decomp/src/mn/mnplayers/mnplayerscooprules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sc/sc1pmode/sc1pbonusstagerules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/sys/sysremixenvmaprules.c
     ${CMAKE_SOURCE_DIR}/decomp/src/gm/gmremixgameendwaitrules.c

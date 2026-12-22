@@ -6,6 +6,7 @@ This directory documents significant bugs encountered during the port, their sym
 
 | Date | Slug | Summary |
 |------|------|---------|
+| 2026-12-22 | [coop_css_closed_slots](coop_css_closed_slots_2026-12-22.md) | Buttons of the closed slots 3 and 4 still opened them on the co-op and 12-Character Battle character selects, with "Mario" announced for the empty slot |
 | 2026-12-22 | [coop_friendly_fire](coop_friendly_fire_2026-12-22.md) | #24 Classic Co-op partners hit each other with friendly fire off: the override of the stage table's team attack had been deleted |
 | 2026-12-22 | [low_heap_vertices](low_heap_vertices_2026-12-22.md) | #23 No polygons on a Windows machine whose heap sits below 4 GB: the vertex guard rejected every resolved address there |
 | 2026-12-22 | [audio_null_backend_saved](audio_null_backend_saved_2026-12-22.md) | #22 One failed audio start saved the Null backend, so the game stayed silent on every later launch |

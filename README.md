@@ -91,7 +91,7 @@ Everything below comes from BattleShip and is toggleable in-game from the ESC me
 
 ### Gameplay & match options
 
-- **Classic Co-op** — play the originally single-player Classic mode with 2-player local co-op, with an optional friendly-fire toggle
+- **1P Game Co-op** — play the originally single-player 1P Game with 2-player local co-op, with an optional friendly-fire toggle
 - **Z-Cancel assists** — Auto Z-Cancel and Flash on Failed Z-Cancel (L-cancel practice aids)
 - **Competitive ruleset** — one-click tournament rules, plus neutral spawns on Dream Land
 - **Disable Stage Hazards**

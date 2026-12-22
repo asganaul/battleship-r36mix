@@ -65,7 +65,7 @@ on 2026-11-15. Releases are not tracked here: they follow `AGENTS.md` ("Releases
 | M17 Reported regressions | open |
 
 - **Next step:** owner passes on the migrated screens; before any tag, build Windows and macOS (not buildable on the Linux machine) and rewrite the release notes Highlights.
-- **Last checkpoint:** T17.5 and T17.6 (2026-12-22) fixed the missing polygons on low heaps and the co-op friendly fire setting.
+- **Last checkpoint:** T17.5, T17.6 and T17.8 (2026-12-22) fixed the missing polygons on low heaps, the co-op friendly fire setting and the co-op character select.
 - **Overall estimate:** 100% by the table at the end of this file, which counts presence (every asm patch hooked); the
   equivalence of the non-toggle logic is what M14 measures.
 
@@ -823,6 +823,9 @@ not hold). Follow-ups land here.
   vertex loads to none, pixel-identical to the normal run. See [low_heap_vertices](../bugs/low_heap_vertices_2026-12-22.md).
 - [x] T17.6 (#24) Apply Co-op Friendly Fire on the battle stages. Team attack checked on seven co-op stages and on the solo,
   Multi-Man, Cruel and Bonus 3 controls. See [coop_friendly_fire](../bugs/coop_friendly_fire_2026-12-22.md).
+- [x] T17.8 Two-player character select for 1P Game Co-op (owner report). Slots 3 and 4 stay closed there and in the
+  12-Character Battle, and the empty slot no longer announces "Mario". Checked with two humans, a CPU ally, one player, the
+  12-Character Battle and a VS control. See [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
 - [ ] T17.7 (#22) No audio on SteamOS. A failed start no longer disables sound for good; the cause of the first failure on
   the reporter's device needs its log. See [audio_null_backend_saved](../bugs/audio_null_backend_saved_2026-12-22.md).
 

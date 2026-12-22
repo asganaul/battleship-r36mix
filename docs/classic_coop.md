@@ -1,8 +1,12 @@
-# Classic Mode 2-Player Co-op
+# 1P Game Co-op
 
-Port feature (2026-06-10): a second human can join the entire Classic (1P
-Game) run. Gated behind **Settings → Gameplay → "Classic Co-op (Needs
-reload)"** — default **ON**, latched once at boot
+Neither the original game nor Smash Remix has a co-op 1P Game: this mode exists only in the port. The menu called it "Classic
+Co-op" until 2026-12-22. The game has no mode named Classic, so the visible name is now "1P Game Co-op"; the CVars
+(`gEnhancements.ClassicCoop*`), files and functions keep the old name so saved settings still work.
+
+Port feature (2026-06-10): a second human or a CPU ally can join the entire 1P
+Game run. Gated behind **Settings → Gameplay → "1P Game Co-op (Needs
+reload)"** — default **ON** (**OFF** in the Smash Remix build), latched once at boot
 (`port_classic_coop_latch()` in `port/enhancements/ClassicCoop.cpp`).
 
 ## Design
@@ -12,10 +16,20 @@ reload)"** — default **ON**, latched once at boot
   (`port_classic_coop_context()`) tells the VS CSS overlay it is serving
   Classic mode; it is set only at the `mn1pmode.c` redirect, so the
   BootToVSCSS enhancement never trips it. In classic context the CSS:
-  - forces stock rule / no team battle; the stock counter clamps to 1–5;
-  - replaces the FFA/Team-Battle header toggle with a **difficulty
-    selector** (sprites from `llMNPlayersDifficultyFileID`, appended as
-    `dMNPlayersVSFileIDs[7]`);
+  - forces stock rule / no team battle;
+  - shows the title and the **Option block** (Level, Stock 1–5) of the 1P
+    character select instead of the VS header row (`mnplayerscoop.c`).
+    Positions and hit zones are those of `mnplayers1pgame.c`, 22 pixels to
+    the right; values stop at both ends, as there. Stock icons stay neutral
+    because the count is the same for both players. Not offered: the Time
+    picker (a run uses the last limit set on the 1P screen), the high
+    scores and Remix's Enemy Player option;
+  - has **two panels only**. Slots 3 and 4 are closed
+    (`mnPlayersVSIsSlotClosed`): no panel, cursor or token, their buttons
+    do nothing and controllers 3 and 4 count as unplugged. This is what
+    `TwelveCharBattle.asm` does for its two-player screen
+    (`ignore_ports_3_and_4_`, `skip_rendering_panels_3_and_4_`), and both
+    screens share the rule;
   - lets a **single** confirmed human start (solo classic run, stock
     behavior); only `pkind == Man` slots count toward ready;
   - B backs out to the 1P Mode menu; confirm jumps straight to
@@ -59,7 +73,7 @@ reload)"** — default **ON**, latched once at boot
   The end-of-stage announcement (`sc1PGameSetPlayerDefeatStats`) fires only
   when the second human falls.
 - **Polish (2026-06-10)**: CSS slots 3/4 are locked closed in classic
-  context (forced `Not`, kind button inert — max two players). On
+  context (max two players; see the CSS list above). On
   shared-spawn stages P2 starts 120 units from P1 (bonus stages keep a
   30-unit offset; narrow start platforms). The 1P intro screen shows P2
   beside P1 on every battle stage by reusing the Mario Bros. two-card
@@ -67,7 +81,7 @@ reload)"** — default **ON**, latched once at boot
   alloc/figatree heap appended at the last index; Mario/DK show P2
   natively, bonus intros have no fighters). **Friendly fire between the
   partners is OFF by default** — "Co-op Friendly Fire" checkbox under the
-  Classic Co-op toggle (live, applies from the next stage); stage setup
+  1P Game Co-op toggle (live, applies from the next stage); stage setup
   overrides `is_team_attack`, and bonus stages get team-battle wiring
   (both humans team 0, `is_not_teamshadows` kept) so the setting governs
   there too.
@@ -88,6 +102,8 @@ reload)"** — default **ON**, latched once at boot
 `decomp/src/sc/sc1pmode/sc1pbonusstage.c`,
 `decomp/src/mn/mn1pmode/mn1pmode.c`,
 `decomp/src/mn/mnplayers/mnplayersvs.c`,
+`decomp/src/mn/mnplayers/mnplayerscoop.{c,h}`,
+`decomp/src/mn/mnplayers/mnplayerscooprules.{c,h}`,
 `decomp/src/mn/mnplayers/mnplayers1pgame.c`,
 `decomp/src/ft/ftcommon/ftcommondead.c`.
 
@@ -111,8 +127,6 @@ solo control runs; normal VS CSS boot (extra file in
 title/menu boots.
 
 **Still needs hands-on verification (two controllers):** CSS flow in
-classic context (difficulty arrows hit zones at x≈47/122, stock clamp,
-ready gate with 1 vs 2 humans, B-out, CPU-slot toggles being ignored),
-difficulty text pixel positions, in-game feel (HUD spread in bonus stages —
+classic context (B-out), in-game feel (HUD spread in bonus stages —
 P2 meter at x=200), continue screen revive-both, full run to
 ending/credits, and the toggle-off byte-identical regression.
