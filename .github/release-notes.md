@@ -6,6 +6,12 @@
   play their base fighters' voices. Luigi keeps his footsteps and the Polygon Team announcer still plays (issue #21).
 - **The selected CPU ally in Classic Co-op keeps its player panel options.** Size, visibility, and starting items
   now carry over from character select (issue #21).
+- **Characters and stages are no longer invisible on some Windows PCs.** When Windows placed the game's memory below
+  4 GB, every 3D model was skipped and only the menus and backdrops showed (issue #23).
+- **Co-op Friendly Fire works on the Classic Co-op battle stages again.** With it off, partners no longer hit each
+  other (issue #24).
+- **One failed audio start no longer mutes the game for good.** The game tries the other audio drivers, and installs
+  already stuck without sound recover on the next launch (issue #22, still being investigated on SteamOS).
 
 Nothing changed in the asset pipeline: on the Switch, keep the `BattleShip-Remix.o2r` and `.recipe` you already have.
 Switch builds up to `v2.0.1-port.9` still download the bare `BattleShip-Remix.nro`, so that file stays in this release.
