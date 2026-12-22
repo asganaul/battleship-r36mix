@@ -471,6 +471,27 @@ static void testWasPortraitPlayedOnlyCountsGamesUpToTheCurrentOne(void)
     CHECK_EQ(0, gmRemixTwelveCBWasPortraitPlayed(&state, 0, 7));
 }
 
+static void testClosedPortGoesBackAfterHoldingB(void)
+{
+    int32_t held_frames = 0;
+    int i;
+
+    for (i = 0; i < GMREMIX_TWELVECB_BACK_HOLD_FRAMES - 1; i++)
+    {
+        CHECK_EQ(0, gmRemixTwelveCBStepBackHold(&held_frames, 1));
+    }
+    CHECK_EQ(1, gmRemixTwelveCBStepBackHold(&held_frames, 1));
+}
+
+static void testClosedPortStartsOverWhenBIsReleased(void)
+{
+    int32_t held_frames = GMREMIX_TWELVECB_BACK_HOLD_FRAMES - 1;
+
+    CHECK_EQ(0, gmRemixTwelveCBStepBackHold(&held_frames, 0));
+    CHECK_EQ(0, held_frames);
+    CHECK_EQ(0, gmRemixTwelveCBStepBackHold(&held_frames, 1));
+}
+
 void remixTestTwelveCBRules(void)
 {
     printf("twelvecb rules\n");
@@ -503,4 +524,6 @@ void remixTestTwelveCBRules(void)
     RUN_TEST(testStepStocksWrapsThroughDefeatedAtBothEnds);
     RUN_TEST(testStepStocksRejectsOutOfRangeArguments);
     RUN_TEST(testWasPortraitPlayedOnlyCountsGamesUpToTheCurrentOne);
+    RUN_TEST(testClosedPortGoesBackAfterHoldingB);
+    RUN_TEST(testClosedPortStartsOverWhenBIsReleased);
 }

@@ -37,3 +37,11 @@ the title and the Level and Stock options of the 1P character select (`mnplayers
 
 Co-op runs with two humans, with a CPU ally and with one player reached the first stage with the right fighters. Level and Stock stop
 at both ends. Unit tests in `tests/remix/test_1p_coop_rules.c`.
+
+**Follow-up.** The fix above broke hold B on controllers 3 and 4 in the 12-Character Battle: the cursor of each controller runs
+that check, and closed slots no longer have one. Remix unplugs the ports too and gives them their own routine,
+`check_p3_and_p4_back_` (`TwelveCharBattle.asm` 3727), which the comparison above missed. The port now has it as
+`mnPlayersVSTwelveCBCheckClosedPortsBack`, with the same 45 frames. In the co-op, which has no original, controllers 3 and 4 do
+not go back. Linux, offscreen: holding B on controller 3 stayed on the screen before and returns to the VS menu now, as does
+controller 4; 30 frames do nothing; A on both controllers still does nothing; controller 1 and plain VS are unchanged. Unit
+tests in `tests/remix/test_twelvecb_rules.c`.

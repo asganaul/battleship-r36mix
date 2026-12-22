@@ -826,6 +826,8 @@ not hold). Follow-ups land here.
 - [x] T17.8 Two-player character select for 1P Game Co-op (owner report). Slots 3 and 4 stay closed there and in the
   12-Character Battle, and the empty slot no longer announces "Mario". Checked with two humans, a CPU ally, one player, the
   12-Character Battle and a VS control, and validated by the owner on a Switch. See [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
+- [x] T17.9 Hold B on controllers 3 and 4 leaves the 12-Character Battle character select again (regression of T17.8,
+  `check_p3_and_p4_back_`). See the follow-up in [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
 - [ ] T17.7 (#22) No audio on SteamOS. A failed start no longer disables sound for good; the cause of the first failure on
   the reporter's device needs its log. See [audio_null_backend_saved](../bugs/audio_null_backend_saved_2026-12-22.md).
 
