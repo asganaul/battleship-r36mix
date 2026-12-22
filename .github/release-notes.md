@@ -4,12 +4,15 @@
   controls the slot, so the CPU can spend its aerial jumps to recover (issue #20).
 - **Polygon selection and victory poses now use Smash Remix's menu scripts.** Polygon Fox and Luigi no longer
   play their base fighters' voices. Luigi keeps his footsteps and the Polygon Team announcer still plays (issue #21).
-- **The selected CPU ally in Classic Co-op keeps its player panel options.** Size, visibility, and starting items
+- **The selected CPU ally in 1P Game Co-op keeps its player panel options.** Size, visibility, and starting items
   now carry over from character select (issue #21).
 - **Characters and stages are no longer invisible on some Windows PCs.** When Windows placed the game's memory below
   4 GB, every 3D model was skipped and only the menus and backdrops showed (issue #23).
-- **Co-op Friendly Fire works on the Classic Co-op battle stages again.** With it off, partners no longer hit each
+- **Co-op Friendly Fire works on the 1P Game Co-op battle stages again.** With it off, partners no longer hit each
   other (issue #24).
+- **1P Game Co-op has its own character select.** It shows two players and the 1P Game options instead of the VS screen,
+  where players 3 and 4 could join and were then dropped. The option was called Classic Co-op before; your saved setting
+  still applies.
 - **One failed audio start no longer mutes the game for good.** The game tries the other audio drivers, and installs
   already stuck without sound recover on the next launch (issue #22, still being investigated on SteamOS).
 
