@@ -828,6 +828,11 @@ not hold). Follow-ups land here.
   12-Character Battle and a VS control, and validated by the owner on a Switch. See [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
 - [x] T17.9 Hold B on controllers 3 and 4 leaves the 12-Character Battle character select again (regression of T17.8,
   `check_p3_and_p4_back_`). See the follow-up in [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
+- [x] T17.10 (#25) Items are destroyed when the heap sits below 4 GB. Low heap runs: phantom bomb hits 6 of 6 to 0 of 6,
+  refused hammer destructions 2698 to 0. See [low_heap_items_never_destroyed](../bugs/low_heap_items_never_destroyed_2026-12-22.md).
+- [ ] T17.11 (#26) Short freezes on Windows. The log is no longer written on the game thread (13 slow frames to 0 with a
+  delayed disk). The first-use freezes need the reporter's log from a build with the new `slow frame` fields. See
+  [log_write_stutter](../bugs/log_write_stutter_2026-12-22.md).
 - [ ] T17.7 (#22) No audio on SteamOS. A failed start no longer disables sound for good; the cause of the first failure on
   the reporter's device needs its log. See [audio_null_backend_saved](../bugs/audio_null_backend_saved_2026-12-22.md).
 

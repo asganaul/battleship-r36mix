@@ -1,12 +1,12 @@
 #pragma once
 
 /**
- * port_log.h — Unified crash-safe logging for the SSB64 PC port.
+ * port_log.h — Unified logging for the SSB64 PC port.
  *
- * All port logging goes through port_log(). Output is written to a single
- * file (ssb64.log) with immediate fflush after every write, so nothing is
- * lost on crash. Call port_log_init() once at the very start of main(),
- * before any LUS initialization (which redirects stderr).
+ * All port logging goes through port_log(). Output goes to a single file (ssb64.log). A background thread writes it
+ * about once a second (port_log_writer.h), except on the Switch, PS5 and UWP builds, which write directly. Closing
+ * the log writes what is left. Call port_log_init() once at the very start of main(), before any LUS initialization
+ * (which redirects stderr).
  */
 
 #ifdef __cplusplus
@@ -29,7 +29,7 @@ __attribute__((format(printf, 1, 2)))
 #endif
 void port_log(const char *fmt, ...);
 
-/* Push the buffered log to disk. The game loop calls it once a second, so a process the console kills
+/* Push the buffered log to disk, without waiting for the disk where the background writer runs. The game loop calls it once a second, so a process the console kills
  * (closing from the HOME menu on the Switch) loses at most the last second of the log. */
 void port_log_flush(void);
 

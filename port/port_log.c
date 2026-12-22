@@ -1,4 +1,5 @@
 #include "port_log.h"
+#include "port_log_writer.h"
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -9,6 +10,12 @@
 #include <windows.h>
 #else
 #include <unistd.h>
+#endif
+
+/* The consoles keep the direct write: their large stdio buffer already limits the disk traffic. The UWP build flushes
+ * every line on purpose (see port_log). */
+#if !defined(__PS5__) && !defined(__SWITCH__) && !defined(BATTLESHIP_UWP)
+#define PORT_LOG_BACKGROUND_WRITER 1
 #endif
 
 static FILE *sLogFile = NULL;
@@ -51,6 +58,9 @@ void port_log_init(const char *path)
 		setvbuf(sLogFile, NULL, _IOFBF, 64 * 1024);
 	}
 #endif
+#ifdef PORT_LOG_BACKGROUND_WRITER
+	port_log_writer_start(sLogFile);
+#endif
 	const char *trace = getenv("SSB64_TRACE");
 	sTraceEnabled = (trace != NULL && trace[0] != '\0' && trace[0] != '0');
 #ifdef __SWITCH2__
@@ -66,16 +76,40 @@ int port_trace_enabled(void)
 
 void port_log_close(void)
 {
-	if (sLogFile != NULL) {
-		fclose(sLogFile);
-		sLogFile = NULL;
-	}
+	FILE *file = sLogFile;
+	if (file == NULL) return;
+	sLogFile = NULL;
+	if (port_log_writer_stop()) fclose(file);
 }
 
 int port_log_get_fd(void)
 {
 	if (sLogFile == NULL) return -1;
 	return fileno(sLogFile);
+}
+
+/* Formats one message and hands it to the writer thread, or writes it to the file when no thread runs. */
+static void port_log_write(const char *fmt, va_list ap)
+{
+#ifdef PORT_LOG_BACKGROUND_WRITER
+	char line[1024];
+	va_list ap_retry;
+	va_copy(ap_retry, ap);
+	const int length = vsnprintf(line, sizeof(line), fmt, ap);
+	if (length >= 0 && (size_t)length < sizeof(line)) {
+		if (!port_log_writer_append(line, (size_t)length)) fwrite(line, 1, (size_t)length, sLogFile);
+	} else if (length >= 0) {
+		char *long_line = malloc((size_t)length + 1);
+		if (long_line != NULL) {
+			vsnprintf(long_line, (size_t)length + 1, fmt, ap_retry);
+			if (!port_log_writer_append(long_line, (size_t)length)) fwrite(long_line, 1, (size_t)length, sLogFile);
+			free(long_line);
+		}
+	}
+	va_end(ap_retry);
+#else
+	vfprintf(sLogFile, fmt, ap);
+#endif
 }
 
 void port_log(const char *fmt, ...)
@@ -92,7 +126,7 @@ void port_log(const char *fmt, ...)
 	if (sLogFile == NULL) return;
 	va_list ap;
 	va_start(ap, fmt);
-	vfprintf(sLogFile, fmt, ap);
+	port_log_write(fmt, ap);
 	va_end(ap);
 #ifdef __SWITCH2__
 	if (sStdoutMirrorEnabled) fflush(sLogFile);
@@ -111,7 +145,12 @@ void port_log(const char *fmt, ...)
 
 void port_log_flush(void)
 {
-	if (sLogFile != NULL) fflush(sLogFile);
+	if (sLogFile == NULL) return;
+#ifdef PORT_LOG_BACKGROUND_WRITER
+	port_log_writer_request_flush();
+#else
+	fflush(sLogFile);
+#endif
 }
 
 double port_log_uptime_ms(void)
@@ -126,13 +165,13 @@ void port_trace(const char *fmt, ...)
 	if (!sTraceEnabled || sLogFile == NULL) return;
 	va_list ap;
 	va_start(ap, fmt);
-	vfprintf(sLogFile, fmt, ap);
+	port_log_write(fmt, ap);
 	va_end(ap);
 }
 
 void port_exit_process(int code)
 {
-	if (sLogFile != NULL) fflush(sLogFile);
+	port_log_close();
 	fflush(NULL);
 #ifdef _WIN32
 	/* Not _exit()/ExitProcess(): those kill the other threads and then run

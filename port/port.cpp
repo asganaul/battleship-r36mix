@@ -1435,6 +1435,36 @@ static bool port_switch2_enter_app_directory(int argc, char* argv[])
 }
 #endif
 
+namespace {
+
+/* Work a frame does only the first time it meets a material or a texture, accumulated since boot. */
+struct FirstUseWork {
+	uint32_t shaders = 0;
+	double shaderMs = 0.0;
+	uint64_t packTextures = 0;
+	double packTextureMs = 0.0;
+};
+
+/**
+ * Reads the accumulated first-use work, so a slow frame can be attributed to it.
+ * @return The totals since boot.
+ */
+FirstUseWork portReadFirstUseWork() {
+	FirstUseWork work;
+	auto window = sContext ? std::dynamic_pointer_cast<Fast::Fast3dWindow>(sContext->GetWindow()) : nullptr;
+	auto interpreter = window ? window->GetInterpreterWeak().lock() : nullptr;
+	if (interpreter) {
+		work.shaders = interpreter->GetRuntimeShaderCompiles();
+		work.shaderMs = interpreter->GetRuntimeShaderCompileMs();
+	}
+	const ssb64::hires::LookupStats pack = ssb64::hires::HiResPack::Get().LookupStatsSnapshot();
+	work.packTextures = pack.frameDecodes;
+	work.packTextureMs = pack.frameDecodeMs;
+	return work;
+}
+
+} // namespace
+
 int main(int argc, char* argv[]) {
 	PS5_BOOT_TRACE("main entered");
 #ifdef __PS5__
@@ -1674,6 +1704,7 @@ int main(int argc, char* argv[]) {
 	double sceneMaxMs = 0.0;
 	while (WindowIsRunning()) {
 		port_input_script_tick();
+		const FirstUseWork workBefore = portReadFirstUseWork();
 		const auto frameStart = std::chrono::steady_clock::now();
 		PortPushFrame();
 		const double frameMs =
@@ -1688,7 +1719,11 @@ int main(int argc, char* argv[]) {
 			windowMaxMs = std::max(windowMaxMs, frameMs);
 			if (frameMs > kHitchFrameMs && hitchesLogged < kHitchLogMax) {
 				hitchesLogged++;
-				SPDLOG_WARN("slow frame {} scene {} took {:.1f} ms", frame, port_diag_get_scene_curr(), frameMs);
+				const FirstUseWork work = portReadFirstUseWork();
+				SPDLOG_WARN("slow frame {} scene {} took {:.1f} ms (shaders +{} {:.1f} ms, pack textures +{} {:.1f} ms)",
+				            frame, port_diag_get_scene_curr(), frameMs, work.shaders - workBefore.shaders,
+				            work.shaderMs - workBefore.shaderMs, work.packTextures - workBefore.packTextures,
+				            work.packTextureMs - workBefore.packTextureMs);
 			}
 		}
 		if (port_diag_get_scene_curr() != sceneId) {

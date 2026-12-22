@@ -1744,3 +1744,6 @@ add_subdirectory(tests/updater)
 
 # Headless unit tests of the display list range registry (tests/dl_ranges): cmake --build <build> --target run_dl_ranges_tests
 add_subdirectory(tests/dl_ranges)
+
+# Headless unit tests of the background log writer (tests/port_log): cmake --build <build> --target run_port_log_tests
+add_subdirectory(tests/port_log)

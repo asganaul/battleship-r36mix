@@ -118,6 +118,8 @@ struct LookupStats {
     uint64_t lookups;     // every Lookup() call (one per cache miss)
     uint64_t hits;        // resolved to a decoded RGBA8 buffer
     uint64_t decodeFails; // index hit but stbi_load failed (entry now removed)
+    uint64_t frameDecodes; // textures decoded inside a frame because the preload had not warmed them
+    double frameDecodeMs;  // time those decodes held the game thread
 };
 
 class HiResPack {

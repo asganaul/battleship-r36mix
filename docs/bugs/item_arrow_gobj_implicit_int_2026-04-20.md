@@ -63,4 +63,4 @@ Related landmines noted in memory:
 - `port/port_watchdog.cpp` — SIGSEGV/SIGBUS/SIGILL/SIGFPE/SIGABRT handler dumps `fault_addr` and a backtrace to `ssb64.log`. Generally useful; keep.
 - `src/sys/objman.c` `gcEjectGObj` — double-eject sentinel via `obj_kind = 0xFE`. Cheap, catches a different class of GObj-lifecycle bug. Keep.
 - `src/sys/objhelper.c` `gcEndProcessAll` — "SUSPECT proc=..." warning for low/unaligned pointers. Keep.
-- `src/it/itmain.c` `itMainDestroyItem` — entry log + `TRUNC` defensive skip. Can be removed now that the root cause is fixed (should never fire again).
+- `src/it/itmain.c` `itMainDestroyItem` — entry log. The low address checks were removed on 2026-12-22: they broke items on hosts with a low heap ([low_heap_items_never_destroyed](low_heap_items_never_destroyed_2026-12-22.md)).

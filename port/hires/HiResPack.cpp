@@ -793,8 +793,12 @@ const DecodedTexture* HiResPack::Lookup(uint8_t fmt, uint8_t siz,
     // worker's brief insert, and holding it keeps `it` valid throughout.
     const PackEntry& entry = it->second;
     bool capExceeded = false;
+    const auto decodeStart = std::chrono::steady_clock::now();
     auto tex = DecodeEntry(entry, entry.inZip() ? OpenZipCached(entry.container) : nullptr,
                            &capExceeded);
+    mLookupStats.frameDecodes++;
+    mLookupStats.frameDecodeMs +=
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - decodeStart).count();
     if (tex == nullptr) {
         // Drop the entry so we don't keep retrying every cache miss.
         gIndex.erase(it);
