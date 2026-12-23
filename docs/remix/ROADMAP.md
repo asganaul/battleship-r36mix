@@ -830,9 +830,11 @@ not hold). Follow-ups land here.
   `check_p3_and_p4_back_`). See the follow-up in [coop_css_closed_slots](../bugs/coop_css_closed_slots_2026-12-22.md).
 - [x] T17.10 (#25) Items are destroyed when the heap sits below 4 GB. Low heap runs: phantom bomb hits 6 of 6 to 0 of 6,
   refused hammer destructions 2698 to 0. See [low_heap_items_never_destroyed](../bugs/low_heap_items_never_destroyed_2026-12-22.md).
-- [ ] T17.11 (#26) Short freezes on Windows. The log is no longer written on the game thread (13 slow frames to 0 with a
-  delayed disk). The first-use freezes need the reporter's log from a build with the new `slow frame` fields. See
-  [log_write_stutter](../bugs/log_write_stutter_2026-12-22.md).
+- [ ] T17.11 (#26) Short freezes on Windows. The log is no longer written on the game thread, confirmed by the reporter's
+  second log. The rest were pack textures decoded inside the frame, now decoded on their own threads (7145 ms to 235 ms
+  with a heavy test pack on Linux). Open until the reporter confirms it. See
+  [log_write_stutter](../bugs/log_write_stutter_2026-12-22.md) and
+  [hires_pack_decode_stutter](../bugs/hires_pack_decode_stutter_2026-12-23.md).
 - [ ] T17.7 (#22) No audio on SteamOS. A failed start no longer disables sound for good; the cause of the first failure on
   the reporter's device needs its log. See [audio_null_backend_saved](../bugs/audio_null_backend_saved_2026-12-22.md).
 

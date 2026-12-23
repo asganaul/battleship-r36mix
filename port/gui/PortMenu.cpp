@@ -1822,8 +1822,8 @@ void PortMenu::AddMenuAssets() {
     AddWidget(path, "Preload Pack at Boot", WIDGET_CVAR_CHECKBOX)
         .CVar("gHiResTextures.Preload")
         .RaceDisable(false)
-        .Options(CheckboxOptions().Tooltip("Decodes the pack into RAM on background threads at startup so first use "
-                                            "of a texture doesn't stutter on a synchronous PNG decode. Warms up to "
+        .Options(CheckboxOptions().Tooltip("Decodes the pack into RAM on background threads at startup so the "
+                                            "original texture isn't shown first while a PNG is decoded. Warms up to "
                                             "the cache budget below. Takes effect on next launch.")
                      .DefaultValue(ssb64::hires::kHiResPreloadDefault != 0));
     AddWidget(path, "Decoded Cache Budget (MB)", WIDGET_CVAR_SLIDER_INT)
@@ -1831,7 +1831,7 @@ void PortMenu::AddMenuAssets() {
         .RaceDisable(false)
         .Options(IntSliderOptions()
                      .Tooltip("RAM budget for decoded pack textures. A large HD pack whose working set "
-                              "exceeds this re-decodes evicted textures on the render thread (stutter) — "
+                              "exceeds this shows the original textures for a moment while they are decoded again — "
                               "raise it if you have RAM to spare. Takes effect on next launch.")
                      .Min(ssb64::hires::kMinLruBudgetMB)
                      .Max(4096)

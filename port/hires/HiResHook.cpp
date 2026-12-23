@@ -139,8 +139,13 @@ bool HiResHook(uint8_t fmt, uint8_t siz,
     }
     ssb64::hires::HiResPack::Get().EnsureScanned();
 
+    uint64_t pendingToken = 0;
     const ssb64::hires::DecodedTexture* dec =
-        ssb64::hires::HiResPack::Get().Lookup(fmt, siz, rgba8, width, height);
+        ssb64::hires::HiResPack::Get().Lookup(fmt, siz, rgba8, width, height, &pendingToken);
+    if (pendingToken != 0) {
+        gfx_hires_mark_pending(pendingToken);
+        return false;
+    }
     if (dec == nullptr) {
         MaybeDumpMiss(fmt, siz, rgba8, width, height);
         return false;
@@ -157,4 +162,9 @@ bool HiResHook(uint8_t fmt, uint8_t siz,
 extern "C" void ssb64_hires_register(void) {
     gfx_register_hires_hook(&HiResHook);
     port_log("HiResPack: hook registered with libultraship Fast3D\n");
+}
+
+extern "C" void ssb64_hires_begin_frame(void) {
+    const std::vector<uint64_t> tokens = ssb64::hires::HiResPack::Get().PublishDecoded();
+    gfx_hires_invalidate_pending(tokens.data(), tokens.size());
 }

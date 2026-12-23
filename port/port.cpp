@@ -777,8 +777,8 @@ static int PortInitImpl(int argc, char* argv[]) {
 	// CMakeLists.txt — JP builds drop port/hires/ entirely).
 	ssb64::hires::HiResPack::Get().Init();
 	// Warm the decoded-texture cache on background threads (issue #215) so
-	// first use of a pack texture doesn't stall the game/render thread on a
-	// synchronous PNG decode. Gated by gHiResTextures.Preload (default on
+	// a pack texture is ready on its first use instead of showing the native
+	// one until the decode threads finish. Gated by gHiResTextures.Preload (default on
 	// for desktop, off on Android).
 	ssb64::hires::HiResPack::Get().StartPreload();
 	ssb64_hires_register();
@@ -1441,8 +1441,8 @@ namespace {
 struct FirstUseWork {
 	uint32_t shaders = 0;
 	double shaderMs = 0.0;
-	uint64_t packTextures = 0;
-	double packTextureMs = 0.0;
+	uint64_t packDecodeRequests = 0;
+	uint64_t packUploadBytes = 0;
 };
 
 /**
@@ -1457,9 +1457,11 @@ FirstUseWork portReadFirstUseWork() {
 		work.shaders = interpreter->GetRuntimeShaderCompiles();
 		work.shaderMs = interpreter->GetRuntimeShaderCompileMs();
 	}
+#ifdef PORT_HIRES_ENABLED
 	const ssb64::hires::LookupStats pack = ssb64::hires::HiResPack::Get().LookupStatsSnapshot();
-	work.packTextures = pack.frameDecodes;
-	work.packTextureMs = pack.frameDecodeMs;
+	work.packDecodeRequests = pack.decodeRequests;
+	work.packUploadBytes = pack.uploadBytes;
+#endif
 	return work;
 }
 
@@ -1706,6 +1708,9 @@ int main(int argc, char* argv[]) {
 		port_input_script_tick();
 		const FirstUseWork workBefore = portReadFirstUseWork();
 		const auto frameStart = std::chrono::steady_clock::now();
+#ifdef PORT_HIRES_ENABLED
+		ssb64_hires_begin_frame();
+#endif
 		PortPushFrame();
 		const double frameMs =
 		    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - frameStart).count();
@@ -1720,10 +1725,10 @@ int main(int argc, char* argv[]) {
 			if (frameMs > kHitchFrameMs && hitchesLogged < kHitchLogMax) {
 				hitchesLogged++;
 				const FirstUseWork work = portReadFirstUseWork();
-				SPDLOG_WARN("slow frame {} scene {} took {:.1f} ms (shaders +{} {:.1f} ms, pack textures +{} {:.1f} ms)",
+				SPDLOG_WARN("slow frame {} scene {} took {:.1f} ms (shaders +{} {:.1f} ms, pack queued +{}, uploaded {:.1f} MB)",
 				            frame, port_diag_get_scene_curr(), frameMs, work.shaders - workBefore.shaders,
-				            work.shaderMs - workBefore.shaderMs, work.packTextures - workBefore.packTextures,
-				            work.packTextureMs - workBefore.packTextureMs);
+				            work.shaderMs - workBefore.shaderMs, work.packDecodeRequests - workBefore.packDecodeRequests,
+				            (double)(work.packUploadBytes - workBefore.packUploadBytes) / (1024.0 * 1024.0));
 			}
 		}
 		if (port_diag_get_scene_curr() != sceneId) {

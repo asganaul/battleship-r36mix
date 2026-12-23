@@ -1750,3 +1750,6 @@ add_subdirectory(tests/dl_ranges)
 
 # Headless unit tests of the background log writer (tests/port_log): cmake --build <build> --target run_port_log_tests
 add_subdirectory(tests/port_log)
+
+# Headless unit tests of the texture pack decode queue (tests/hires): cmake --build <build> --target run_hires_tests
+add_subdirectory(tests/hires)

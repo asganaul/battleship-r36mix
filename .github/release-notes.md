@@ -4,7 +4,8 @@
   4 GB, items were never removed: an exploded bomb kept hurting whoever touched the spot, and a hammer never ran out
   (issue #25).
 - **Fewer short freezes during play.** The game no longer waits for the disk to write its log in the middle of a frame.
-  Freezes the first time a screen or stage appears are still being investigated (issue #26).
+- **Texture packs no longer freeze the game while they load.** A texture that is not ready shows the original one for a
+  moment and changes when the pack's version is loaded (issue #26).
 - **Holding B on controllers 3 and 4 leaves the 12-Character Battle character select again.** It had stopped working in
   the previous release.
 

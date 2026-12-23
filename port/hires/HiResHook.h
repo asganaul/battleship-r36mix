@@ -14,6 +14,11 @@ extern "C" {
  * texture cache miss after a frame begins. */
 void ssb64_hires_register(void);
 
+/* Shows the pack textures decoded since the last call: the renderer imports
+ * them again on their next draw. Call once per frame on the game/render
+ * thread, before the frame is drawn. */
+void ssb64_hires_begin_frame(void);
+
 #ifdef __cplusplus
 }
 #endif

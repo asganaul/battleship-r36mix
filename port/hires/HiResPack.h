@@ -107,6 +107,24 @@ struct HashKey {
     bool operator==(const HashKey&) const noexcept = default;
 };
 
+struct HashKeyHasher {
+    size_t operator()(const HashKey& k) const noexcept {
+        // FNV-1a over the four payload bytes of rgba8Crc is plenty — the
+        // CRC32 itself already approximates uniform distribution; folding
+        // (fmt|siz) avoids degenerate collisions when packs duplicate the
+        // same RGBA8 image across multiple N64 formats.
+        uint64_t h = 1469598103934665603ULL;
+        for (int i = 0; i < 4; i++) {
+            h ^= (k.rgba8Crc >> (i * 8)) & 0xFFu;
+            h *= 1099511628211ULL;
+        }
+        h ^= (uint64_t)k.fmt << 32;
+        h ^= (uint64_t)k.siz << 40;
+        h *= 1099511628211ULL;
+        return (size_t)h;
+    }
+};
+
 struct PackStats {
     size_t scannedFiles;     // every file under mods/, .png or not
     size_t indexedTextures;  // PNGs whose names parsed successfully
@@ -118,8 +136,8 @@ struct LookupStats {
     uint64_t lookups;     // every Lookup() call (one per cache miss)
     uint64_t hits;        // resolved to a decoded RGBA8 buffer
     uint64_t decodeFails; // index hit but stbi_load failed (entry now removed)
-    uint64_t frameDecodes; // textures decoded inside a frame because the preload had not warmed them
-    double frameDecodeMs;  // time those decodes held the game thread
+    uint64_t decodeRequests; // textures sent to the decode threads because the preload had not warmed them
+    uint64_t uploadBytes;    // decoded bytes handed to the GPU upload
 };
 
 class HiResPack {
@@ -147,8 +165,8 @@ public:
 
     /* Start background preload workers that decode the indexed pack PNGs
      * into the LRU until the cache budget fills (issue #215) — first use of
-     * a preloaded texture then skips the synchronous disk read + PNG decode
-     * that otherwise stalls the game/render thread. Call once after Init();
+     * a preloaded texture then shows it at once, without the native texture
+     * first. Call once after Init();
      * no-op if the gHiResTextures.Preload or .Enabled CVars are off or the
      * index is empty. Threads stop on budget exhaustion, work exhaustion,
      * or StopPreload(). */
@@ -161,8 +179,9 @@ public:
 
     /* Hash the decoded RGBA8 image (CRC32-IEEE over `width*height*4` bytes)
      * and return a substitute decoded RGBA8 buffer if the pack contains a
-     * matching PNG. Decode of the pack PNG is lazy + memoized (or already
-     * warm from StartPreload's background workers); a small LRU caps total
+     * matching PNG. A PNG that is not decoded yet is queued for the decode
+     * threads: Lookup returns nullptr, sets `pendingToken` and the native
+     * texture shows until PublishDecoded() (issue #26). A small LRU caps total
      * decoded RAM at kDefaultLruBudgetMB (512 MB desktop / 128 MB Android,
      * overridable via the gHiResTextures.CacheBudgetMB CVar). The returned
      * pointer stays valid through the calling frame's UploadTexture: Lookup
@@ -177,7 +196,12 @@ public:
      */
     const DecodedTexture* Lookup(uint8_t fmt, uint8_t siz,
                                  const uint8_t* rgba8,
-                                 uint16_t width, uint16_t height);
+                                 uint16_t width, uint16_t height, uint64_t* pendingToken);
+
+    /* Moves textures finished by the decode threads into the cache and returns the tokens Lookup gave
+     * for them, so the caller can make the renderer import them again. Call on the game/render thread,
+     * between frames. The bytes released per call are limited, to spread the GPU uploads over frames. */
+    std::vector<uint64_t> PublishDecoded();
 
     /* Live counters since process start (or last ResetLookupStats). */
     LookupStats LookupStatsSnapshot() const noexcept { return mLookupStats; }

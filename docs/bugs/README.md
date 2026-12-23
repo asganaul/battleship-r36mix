@@ -9,7 +9,8 @@ This directory documents significant bugs encountered during the port, their sym
 | 2026-12-22 | [coop_css_closed_slots](coop_css_closed_slots_2026-12-22.md) | Buttons of the closed slots 3 and 4 still opened them on the co-op and 12-Character Battle character selects, with "Mario" announced for the empty slot |
 | 2026-12-22 | [coop_friendly_fire](coop_friendly_fire_2026-12-22.md) | #24 Classic Co-op partners hit each other with friendly fire off: the override of the stage table's team attack had been deleted |
 | 2026-12-22 | [low_heap_items_never_destroyed](low_heap_items_never_destroyed_2026-12-22.md) | #25 Exploded bombs kept hurting and hammers never ended when the heap sat below 4 GB: `itMainDestroyItem` refused every low address |
-| 2026-12-22 | [log_write_stutter](log_write_stutter_2026-12-22.md) | #26 Freezes on multiples of 60 frames: `ssb64.log` was flushed on the game thread (first-use freezes still open) |
+| 2026-12-22 | [log_write_stutter](log_write_stutter_2026-12-22.md) | #26 Freezes on multiples of 60 frames: `ssb64.log` was flushed on the game thread (the first-use freezes: hires_pack_decode_stutter) |
+| 2026-12-23 | [hires_pack_decode_stutter](hires_pack_decode_stutter_2026-12-23.md) | #26 Freezes of up to 1 s with a texture pack: PNGs missing from the cache were decoded inside the frame |
 | 2026-12-22 | [low_heap_vertices](low_heap_vertices_2026-12-22.md) | #23 No polygons on a Windows machine whose heap sits below 4 GB: the vertex guard rejected every resolved address there |
 | 2026-12-22 | [audio_null_backend_saved](audio_null_backend_saved_2026-12-22.md) | #22 One failed audio start saved the Null backend, so the game stayed silent on every later launch |
 | 2026-12-20 | [ps5_zlib_stage](ps5_zlib_stage_2026-12-20.md) | PS5 packaging reused the SDK but downloaded zlib again despite a warm toolchain cache |

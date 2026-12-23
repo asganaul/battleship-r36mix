@@ -1,4 +1,5 @@
 #include "HiResPack.h"
+#include "HiResDecodeQueue.h"
 
 #include "../port_log.h"
 
@@ -44,24 +45,6 @@ namespace ssb64::hires {
 
 namespace {
 
-struct HashKeyHasher {
-    size_t operator()(const HashKey& k) const noexcept {
-        // FNV-1a over the four payload bytes of rgba8Crc is plenty — the
-        // CRC32 itself already approximates uniform distribution; folding
-        // (fmt|siz) avoids degenerate collisions when packs duplicate the
-        // same RGBA8 image across multiple N64 formats.
-        uint64_t h = 1469598103934665603ULL;
-        for (int i = 0; i < 4; i++) {
-            h ^= (k.rgba8Crc >> (i * 8)) & 0xFFu;
-            h *= 1099511628211ULL;
-        }
-        h ^= (uint64_t)k.fmt << 32;
-        h ^= (uint64_t)k.siz << 40;
-        h *= 1099511628211ULL;
-        return (size_t)h;
-    }
-};
-
 // Where a parsed pack PNG lives. A pack entry is either a loose file on disk
 // (member empty) or a member inside a .zip dropped in mods/ (member = the
 // entry name inside the archive at `container`). Same HashKey grammar either
@@ -74,8 +57,8 @@ struct PackEntry {
 
 // Guards gIndex, gLru, and gOpenZips: the game/render thread (Lookup) and the
 // background preload workers (issue #215) touch them concurrently. Decode work
-// stays outside the lock on the worker side; Lookup holds it for its whole
-// body, which only ever blocks a worker's brief insert.
+// stays outside the lock, on the preload and decode threads; Lookup holds it for
+// its whole body, which only ever blocks a worker's brief insert.
 std::mutex gMutex;
 
 // Index of all parsed pack PNGs (loose + zip members). Lookup() and the
@@ -85,8 +68,8 @@ std::unordered_map<HashKey, PackEntry, HashKeyHasher> gIndex;
 // Open zip handles, keyed by .zip path, kept alive for the process so we don't
 // re-parse a pack's central directory on every first-decode. Guarded by gMutex
 // for the map itself; the handles are only ever *used* by the game/render
-// thread (preload workers open their own private handles — libzip handles are
-// not safe for concurrent use).
+// thread (the preload and decode threads open their own private handles —
+// libzip handles are not safe for concurrent use).
 std::unordered_map<std::string, zip_t*> gOpenZips;
 
 std::string gModsRoot;
@@ -486,6 +469,69 @@ std::shared_ptr<DecodedTexture> DecodeEntry(const PackEntry& entry, zip_t* zipHa
     return tex;
 }
 
+// Zip handles private to one thread, closed with it.
+class ThreadZips {
+public:
+    ThreadZips() = default;
+    ThreadZips(const ThreadZips&) = delete;
+    ThreadZips& operator=(const ThreadZips&) = delete;
+    ~ThreadZips() {
+        for (auto& [path, z] : mZips) {
+            if (z != nullptr) zip_close(z);
+        }
+    }
+
+    zip_t* Open(const std::string& path) {
+        if (auto it = mZips.find(path); it != mZips.end()) return it->second;
+        int err = 0;
+        zip_t* z = zip_open(path.c_str(), ZIP_RDONLY, &err);
+        mZips[path] = z; // cache nullptr too so a broken zip isn't retried
+        return z;
+    }
+
+private:
+    std::unordered_map<std::string, zip_t*> mZips;
+};
+
+// ── On-demand decode (issue #26) ─────────────────────────────────────────
+//
+// A texture drawn before the preload warmed it is decoded here, off the
+// game/render thread. A 4096x4096 PNG takes half a second to decode.
+constexpr unsigned kDecodeThreads = 2;
+constexpr size_t kPublishBytesPerFrame = 16u * 1024u * 1024u;
+
+// Decodes one requested texture, or takes the copy the preload finished meanwhile.
+DecodeQueue::Texture DecodeRequested(const HashKey& key, ThreadZips& zips) {
+    PackEntry entry;
+    {
+        std::lock_guard<std::mutex> lk(gMutex);
+        if (auto warm = gLru.Get(key)) return warm;
+        auto it = gIndex.find(key);
+        if (it == gIndex.end()) return nullptr;
+        entry = it->second;
+    }
+    bool capExceeded = false;
+    return DecodeEntry(entry, entry.inZip() ? zips.Open(entry.container) : nullptr, &capExceeded);
+}
+
+DecodeQueue gDecodeQueue{ kDecodeThreads, [] {
+    auto zips = std::make_shared<ThreadZips>();
+    return [zips](const HashKey& key) { return DecodeRequested(key, *zips); };
+} };
+
+// The threads must end before this TU's statics are destroyed: atexit handlers
+// registered at runtime run ahead of destructors for objects constructed
+// during static init (reverse order of registration).
+void StopThreadsAtExit() {
+    static bool registered = false;
+    if (registered) return;
+    registered = true;
+    std::atexit([] {
+        HiResPack::Get().StopPreload();
+        gDecodeQueue.Stop();
+    });
+}
+
 // ── Background preload (issue #215) ──────────────────────────────────────
 //
 // StartPreload snapshots the index and hands it to a few worker threads that
@@ -506,15 +552,7 @@ bool gPreloadStarted = false;
 bool gScanAttempted = false;
 
 void PreloadWorker() {
-    // Private zip handles — libzip handles can't be shared across threads.
-    std::unordered_map<std::string, zip_t*> localZips;
-    auto localZip = [&localZips](const std::string& path) -> zip_t* {
-        if (auto it = localZips.find(path); it != localZips.end()) return it->second;
-        int err = 0;
-        zip_t* z = zip_open(path.c_str(), ZIP_RDONLY, &err);
-        localZips[path] = z; // cache nullptr too so a broken zip isn't retried
-        return z;
-    };
+    ThreadZips localZips;
 
     while (!gPreloadStop.load(std::memory_order_relaxed)) {
         size_t i = gPreloadNext.fetch_add(1, std::memory_order_relaxed);
@@ -528,7 +566,7 @@ void PreloadWorker() {
         }
 
         bool capExceeded = false;
-        auto tex = DecodeEntry(entry, entry.inZip() ? localZip(entry.container) : nullptr,
+        auto tex = DecodeEntry(entry, entry.inZip() ? localZips.Open(entry.container) : nullptr,
                                &capExceeded);
 
         std::lock_guard<std::mutex> lk(gMutex);
@@ -545,10 +583,6 @@ void PreloadWorker() {
             gLru.Insert(key, std::move(tex));
             gPreloadWarmed.fetch_add(1, std::memory_order_relaxed);
         }
-    }
-
-    for (auto& [path, z] : localZips) {
-        if (z != nullptr) zip_close(z);
     }
 
     if (gPreloadLive.fetch_sub(1, std::memory_order_acq_rel) == 1) {
@@ -574,6 +608,7 @@ bool HiResPack::Init() {
     // Wind down any preload from a prior Init before touching shared state
     // (must happen outside the lock — workers block on gMutex to insert).
     StopPreload();
+    gDecodeQueue.Stop();
 
     std::lock_guard<std::mutex> lk(gMutex);
     mStats = {};
@@ -710,14 +745,7 @@ void HiResPack::StartPreload() {
                  gPreloadWork.size(), workers, gLru.Budget() / (1024u * 1024u));
     }
 
-    // Joined before this TU's statics are destroyed: atexit handlers
-    // registered at runtime run ahead of destructors for objects constructed
-    // during static init (reverse order of registration).
-    static bool atexitRegistered = false;
-    if (!atexitRegistered) {
-        atexitRegistered = true;
-        std::atexit([] { HiResPack::Get().StopPreload(); });
-    }
+    StopThreadsAtExit();
 
     gPreloadThreads.reserve(workers);
     for (unsigned i = 0; i < workers; i++) {
@@ -738,7 +766,8 @@ void HiResPack::StopPreload() {
 
 const DecodedTexture* HiResPack::Lookup(uint8_t fmt, uint8_t siz,
                                          const uint8_t* rgba8,
-                                         uint16_t width, uint16_t height) {
+                                         uint16_t width, uint16_t height, uint64_t* pendingToken) {
+    *pendingToken = 0;
     if (rgba8 == nullptr || width == 0 || height == 0) return nullptr;
 
     std::lock_guard<std::mutex> lk(gMutex);
@@ -779,37 +808,36 @@ const DecodedTexture* HiResPack::Lookup(uint8_t fmt, uint8_t siz,
 
     if (auto hit = gLru.Get(key)) {
         mLookupStats.hits++;
+        mLookupStats.uploadBytes += hit->rgba.size();
         mLastReturned = std::move(hit); // pin against concurrent preload eviction
         return mLastReturned.get();
     }
 
-    auto it = gIndex.find(key);
-    if (it == gIndex.end()) {
-        return nullptr;
-    }
+    if (!will_hit) return nullptr;
 
-    // Decode on the spot (the preload workers haven't warmed this entry).
-    // gMutex is held through the decode: the only contention is a preload
-    // worker's brief insert, and holding it keeps `it` valid throughout.
-    const PackEntry& entry = it->second;
-    bool capExceeded = false;
-    const auto decodeStart = std::chrono::steady_clock::now();
-    auto tex = DecodeEntry(entry, entry.inZip() ? OpenZipCached(entry.container) : nullptr,
-                           &capExceeded);
-    mLookupStats.frameDecodes++;
-    mLookupStats.frameDecodeMs +=
-        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - decodeStart).count();
-    if (tex == nullptr) {
-        // Drop the entry so we don't keep retrying every cache miss.
-        gIndex.erase(it);
-        if (!capExceeded) mLookupStats.decodeFails++;
-        return nullptr;
-    }
+    StopThreadsAtExit();
+    if (gDecodeQueue.Request(key)) mLookupStats.decodeRequests++;
+    *pendingToken = DecodeToken(key);
+    return nullptr;
+}
 
-    mLastReturned = tex;
-    gLru.Insert(key, std::move(tex));
-    mLookupStats.hits++;
-    return mLastReturned.get();
+std::vector<uint64_t> HiResPack::PublishDecoded() {
+    std::vector<uint64_t> tokens;
+    auto finished = gDecodeQueue.TakeFinished(kPublishBytesPerFrame);
+    if (finished.empty()) return tokens;
+
+    std::lock_guard<std::mutex> lk(gMutex);
+    for (auto& [key, texture] : finished) {
+        if (texture == nullptr) {
+            // Drop the entry so we don't keep retrying every cache miss.
+            gIndex.erase(key);
+            mLookupStats.decodeFails++;
+            continue;
+        }
+        if (!gLru.Contains(key)) gLru.Insert(key, std::move(texture));
+        tokens.push_back(DecodeToken(key));
+    }
+    return tokens;
 }
 
 void HiResPack::MaybeDumpSource(uint8_t fmt, uint8_t siz,
