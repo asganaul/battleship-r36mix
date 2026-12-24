@@ -1,6 +1,6 @@
 # Build
 build/
-build-*/
+build-*
 cmake-build-*/
 dist/
 dist36s/
@@ -136,3 +136,6 @@ build-us-*.log
 
 # Local ARM64 sysroot (do not commit)
 .sysroot-arm64/
+
+# Local working plan (not part of the release)
+PLAN.md
