@@ -3,6 +3,7 @@ build/
 build-*/
 cmake-build-*/
 dist/
+dist36s/
 .vs/
 .idea/
 *.sln
@@ -132,3 +133,6 @@ test.zip
 # Vanilla (REGION_US) regression build of T9.2
 build-us/
 build-us-*.log
+
+# Local ARM64 sysroot (do not commit)
+.sysroot-arm64/
