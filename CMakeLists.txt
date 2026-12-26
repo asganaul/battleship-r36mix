@@ -275,39 +275,88 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "PS5")
     # console at first launch (port/ps5/ps5_assets.cpp).
     add_subdirectory(torch ${CMAKE_BINARY_DIR}/torch)
 else()
-    # Desktop: build Torch as a host executable via ExternalProject so it
-    # can run at our build time to extract ROM assets.
-    ExternalProject_Add(TorchExternal
-        PREFIX TorchExternal
-        SOURCE_DIR ${CMAKE_SOURCE_DIR}/torch
-        CMAKE_ARGS
-            -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_DIR}/torch-install
-            -DUSE_STANDALONE=ON
-            -DBUILD_STORMLIB=OFF
-            -DBUILD_SM64=OFF
-            -DBUILD_MK64=OFF
-            -DBUILD_SF64=OFF
-            -DBUILD_PM64=OFF
-            -DBUILD_FZERO=OFF
-            -DBUILD_MARIO_ARTIST=OFF
-            -DBUILD_NAUDIO=ON
-            -DBUILD_SSB64=ON
-    )
+    # Desktop / cross-compile: build Torch via ExternalProject. On a
+    # cross-compile two flavours are needed:
+    #   * TorchExternal — built with the *target* toolchain/sysroot and staged
+    #     as the runtime sidecar that extracts the user's ROM on the device.
+    #     ExternalProject does not forward CMAKE_TOOLCHAIN_FILE/CMAKE_SYSROOT
+    #     to its nested configure: without them the sidecar is a host binary
+    #     linked against the host cross-compiler's libm (log10f@GLIBC_2.43 on
+    #     Ubuntu 26.04), which cannot start on dArkOSRE (glibc 2.41).
+    #   * TorchBuildExternal — host torch used at build time by ExtractAssets,
+    #     so ROM extraction still runs on the build machine when cross-compiling.
+    function(ssb64_add_torch_external target prefix)
+        ExternalProject_Add(${target}
+            PREFIX ${prefix}
+            SOURCE_DIR ${CMAKE_SOURCE_DIR}/torch
+            CMAKE_ARGS
+                -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_DIR}/${prefix}-install
+                -DUSE_STANDALONE=ON
+                -DBUILD_STORMLIB=OFF
+                -DBUILD_SM64=OFF
+                -DBUILD_MK64=OFF
+                -DBUILD_SF64=OFF
+                -DBUILD_PM64=OFF
+                -DBUILD_FZERO=OFF
+                -DBUILD_MARIO_ARTIST=OFF
+                -DBUILD_NAUDIO=ON
+                -DBUILD_SSB64=ON
+                ${ARGN}
+        )
+    endfunction()
 
-    ExternalProject_Get_Property(TorchExternal install_dir)
-    if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-        # Torch is built via ExternalProject_Add and inherits the parent generator.
-        # Multi-config generators (Visual Studio) place the binary under <CONFIG>/;
-        # single-config generators (Ninja, NMake) drop it directly in the build dir.
-        if(CMAKE_CONFIGURATION_TYPES)
-            set(TORCH_EXECUTABLE ${install_dir}/src/TorchExternal-build/$<CONFIG>/torch.exe)
+    function(ssb64_torch_exe_path prefix out_var)
+        if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+            # Multi-config generators (Visual Studio) place the binary under
+            # <CONFIG>/; single-config generators (Ninja, NMake) drop it in
+            # the build dir directly.
+            if(CMAKE_CONFIGURATION_TYPES)
+                set(${out_var} ${CMAKE_BINARY_DIR}/${prefix}/src/${prefix}-build/$<CONFIG>/torch.exe PARENT_SCOPE)
+            else()
+                set(${out_var} ${CMAKE_BINARY_DIR}/${prefix}/src/${prefix}-build/torch.exe PARENT_SCOPE)
+            endif()
         else()
-            set(TORCH_EXECUTABLE ${install_dir}/src/TorchExternal-build/torch.exe)
+            set(${out_var} ${CMAKE_BINARY_DIR}/${prefix}/src/${prefix}-build/torch PARENT_SCOPE)
         endif()
+    endfunction()
+
+    # Pass absolute paths: CMAKE_TOOLCHAIN_FILE may be relative to the source
+    # root, while the nested configure runs from <build>/<prefix>/src/...
+    set(_torch_target_args)
+    if(CMAKE_TOOLCHAIN_FILE)
+        if(IS_ABSOLUTE "${CMAKE_TOOLCHAIN_FILE}")
+            set(_torch_toolchain "${CMAKE_TOOLCHAIN_FILE}")
+        else()
+            set(_torch_toolchain "${CMAKE_CURRENT_SOURCE_DIR}/${CMAKE_TOOLCHAIN_FILE}")
+        endif()
+        list(APPEND _torch_target_args "-DCMAKE_TOOLCHAIN_FILE=${_torch_toolchain}")
+    endif()
+    if(CMAKE_SYSROOT)
+        list(APPEND _torch_target_args "-DCMAKE_SYSROOT=${CMAKE_SYSROOT}")
+    endif()
+    if(RK3326_SYSROOT)
+        list(APPEND _torch_target_args "-DRK3326_SYSROOT=${RK3326_SYSROOT}")
+    endif()
+    ssb64_add_torch_external(TorchExternal TorchExternal ${_torch_target_args})
+    ssb64_torch_exe_path(TorchExternal TORCH_SIDECAR_EXECUTABLE)
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
         set(TORCH_SIDECAR_NAME torch.exe)
     else()
-        set(TORCH_EXECUTABLE ${install_dir}/src/TorchExternal-build/torch)
         set(TORCH_SIDECAR_NAME torch)
+    endif()
+
+    if(CMAKE_CROSSCOMPILING OR NOT CMAKE_SYSTEM_PROCESSOR STREQUAL CMAKE_HOST_SYSTEM_PROCESSOR)
+        # Share the already-fetched FetchContent sources with TorchExternal
+        # so the host build needs no network when the deps are cached.
+        set(TORCH_BUILD_TARGET TorchBuildExternal)
+        ssb64_add_torch_external(TorchBuildExternal TorchBuildExternal
+            "-DFETCHCONTENT_BASE_DIR=${CMAKE_BINARY_DIR}/TorchExternal/src/TorchExternal-build/_deps"
+        )
+        ssb64_torch_exe_path(TorchBuildExternal TORCH_EXECUTABLE)
+    else()
+        set(TORCH_BUILD_TARGET TorchExternal)
+        set(TORCH_EXECUTABLE ${TORCH_SIDECAR_EXECUTABLE})
     endif()
 endif()
 
@@ -1355,7 +1404,7 @@ if (NOT CMAKE_SYSTEM_NAME STREQUAL "Android" AND NOT CMAKE_SYSTEM_NAME STREQUAL 
             ${CMAKE_SOURCE_DIR}/yamls/${SSB64_VERSION}
             $<TARGET_FILE_DIR:${PROJECT_NAME}>/yamls/${SSB64_VERSION}
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${TORCH_EXECUTABLE}
+            ${TORCH_SIDECAR_EXECUTABLE}
             $<TARGET_FILE_DIR:${PROJECT_NAME}>/${TORCH_SIDECAR_NAME}
         # CSS stage asset PNGs (final_destination_background.png, etc.) are
         # copied in a separate POST_BUILD step added by the DeriveStageAssets
@@ -1538,7 +1587,7 @@ set(SSB64_O2R     ${SSB64_O2R_DIR}/BattleShip.o2r)
 if(EXISTS "${SSB64_BASEROM}")
     add_custom_command(
         OUTPUT ${SSB64_O2R}
-        DEPENDS TorchExternal PrepareBuildInputs GenerateF3DO2R ${SSB64_BASEROM}
+        DEPENDS ${TORCH_BUILD_TARGET} PrepareBuildInputs GenerateF3DO2R ${SSB64_BASEROM}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${SSB64_O2R_DIR}
         COMMAND ${TORCH_EXECUTABLE} o2r ${SSB64_BASEROM} -s ${CMAKE_SOURCE_DIR} -d ${SSB64_O2R_DIR}
         COMMENT "Extracting ${SSB64_VERSION} assets from ${SSB64_BASEROM} -> ${SSB64_O2R}"

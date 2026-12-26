@@ -63,6 +63,17 @@ set(CMAKE_C_FLAGS_INIT   "${RK3326_C_FLAGS}")
 set(CMAKE_CXX_FLAGS_INIT "${RK3326_C_FLAGS}")
 set(CMAKE_ASM_FLAGS_INIT "${RK3326_C_FLAGS}")
 
+# The host cross-compiler ships its own libm.so linker script pointing at
+# /usr/aarch64-linux-gnu/lib/libm.so.6 (e.g. glibc 2.43 on Ubuntu 26.04).
+# Because that path is absolute, --sysroot alone does not redirect it: -lm
+# leaked log10f@GLIBC_2.43 into target binaries that cannot load on dArkOSRE
+# (Debian 13 Trixie, glibc 2.41). Search the sysroot lib dir first.
+if(EXISTS "${RK3326_SYSROOT}/usr/lib/${RK3326_TRIPLE}")
+    set(RK3326_SYSROOT_LIBDIR "${RK3326_SYSROOT}/usr/lib/${RK3326_TRIPLE}")
+    set(CMAKE_EXE_LINKER_FLAGS_INIT    "-L${RK3326_SYSROOT_LIBDIR}")
+    set(CMAKE_SHARED_LINKER_FLAGS_INIT "-L${RK3326_SYSROOT_LIBDIR}")
+endif()
+
 # libultraship's USE_OPENGLES path expects OPENGL_GLESv2_LIBRARY, while modern
 # CMake FindOpenGL provides OPENGL_gles2_LIBRARY/OPENGL_GLES2_LIBRARY instead.
 # Resolve it from the target sysroot so the submodule checkout stays untouched.
